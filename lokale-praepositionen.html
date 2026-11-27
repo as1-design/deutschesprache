@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wohin? Wo? Woher? – Lokale Präpositionen</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚇</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#E9EEF4; --surface:#FFFFFF; --text:#14203A; --muted:#5A6781; --border:#C9D2DF;
+  --sign:#14203A; --line:#E5007D; --akk:#2450E8; --dat:#F2A900; --ok:#12A36B; --err:#E0322B;
+  --display:"Barlow Condensed","Arial Narrow","Helvetica Neue",sans-serif;
+  --body:"Barlow","Helvetica Neue",Helvetica,sans-serif;
+  --spring:cubic-bezier(.34,1.56,.64,1); --out:cubic-bezier(.25,.46,.45,.94);
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0E1424;--surface:#19223A;--text:#EAF0FA;--muted:#9AA7BF;--border:#33405C;--sign:#060A14}
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  margin:0; font-family:var(--body); font-size:17px; line-height:1.5; color:var(--text);
+  background-color:var(--bg);
+  background-image:radial-gradient(color-mix(in srgb,var(--text) 9%,transparent) 1.2px,transparent 1.3px);
+  background-size:22px 22px;
+}
+.wrap{max-width:980px;margin:0 auto;padding:20px 18px 40px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--line);outline-offset:3px}
+
+/* ---------- Header sign ---------- */
+.sign{
+  position:relative; overflow:hidden; background:var(--sign); color:#fff; border-radius:14px;
+  border-top:12px solid var(--line); padding:26px 26px 22px;
+  box-shadow:0 18px 40px -18px color-mix(in srgb,var(--line) 55%,transparent);
+  animation:enterUp .6s var(--out) both;
+}
+.sign h1{font-family:var(--display);font-weight:800;font-size:clamp(2.8rem,9vw,5.6rem);line-height:.88;margin:0;letter-spacing:-.01em}
+.sign h1 .g{display:inline-block;width:.8em;text-align:center}
+.sign h1 .gA{color:#7F9BFF}.sign h1 .gD{color:var(--dat)}.sign h1 .gF{color:#FF6FB5}
+.sign .sub{margin:12px 0 0;font-size:1.05rem;color:#C8D2E6;max-width:52ch}
+.sign .deco{position:absolute;right:-10px;bottom:-46px;font-family:var(--display);font-weight:800;font-size:13rem;line-height:1;color:#fff;opacity:.08;pointer-events:none;user-select:none}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.tbtn{background:transparent;border:2px solid #56627C;color:#fff;border-radius:999px;padding:5px 14px;font-weight:600;font-size:.92rem;transition:transform .15s var(--spring),border-color .2s}
+.tbtn:hover{transform:translateY(-2px);border-color:#fff}
+.tbtn:active{transform:scale(.96)}
+.tbtn[aria-pressed="true"]{background:#fff;color:var(--sign);border-color:#fff}
+
+/* Legend */
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:14px 2px 0;font-size:.95rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:16px;height:16px;border-radius:4px;display:inline-block}
+
+/* ---------- Line nav ---------- */
+.linewrap{overflow-x:auto;margin:22px -6px 8px;padding:0 6px}
+.line{position:relative;min-width:600px;height:96px}
+.track,.fill{position:absolute;left:8%;right:8%;top:46px;height:10px;border-radius:10px}
+.track{background:var(--border)}
+.fill{background:var(--line);right:auto;width:0;transition:width .9s var(--out)}
+.stop{position:absolute;top:36px;transform:translateX(-50%);background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;width:110px}
+.stop .dot{width:30px;height:30px;border-radius:50%;background:var(--surface);border:5px solid var(--border);transition:transform .2s var(--spring),border-color .3s,background .3s}
+.stop:hover .dot{transform:scale(1.15)}
+.stop.done .dot{border-color:var(--line);background:var(--line)}
+.stop.active .dot{border-color:var(--line);background:var(--surface);animation:beat 2.4s ease-in-out infinite}
+.stop.done.active .dot{background:var(--line)}
+.stop .lbl{font-family:var(--display);font-weight:700;font-size:1.02rem;margin-top:6px;line-height:1.05;text-align:center;color:var(--muted)}
+.stop.active .lbl{color:var(--text)}
+.train{position:absolute;top:0;font-size:30px;transform:translateX(-50%);transition:left .9s var(--spring);pointer-events:none}
+@keyframes beat{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--line) 45%,transparent)}50%{box-shadow:0 0 0 10px transparent}}
+
+/* ---------- Stations ---------- */
+.station{display:none;position:relative}
+.station.active{display:block}
+.station.active > *{animation:enterUp .5s var(--out) both}
+.station.active > *:nth-child(2){animation-delay:.1s}
+.station.active > *:nth-child(3){animation-delay:.2s}
+.station.active > *:nth-child(4){animation-delay:.3s}
+.station.active > *:nth-child(5){animation-delay:.4s}
+@keyframes enterUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.sthead{position:relative;margin:26px 0 14px;padding-left:18px;border-left:8px solid var(--line)}
+.sthead .num{font-family:var(--display);font-weight:700;color:var(--line);font-size:1.1rem}
+.sthead h2{font-family:var(--display);font-weight:800;font-size:clamp(2rem,6vw,3.2rem);line-height:.95;margin:2px 0 6px}
+.sthead p{margin:0;max-width:62ch;color:var(--muted)}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;margin:16px 0;box-shadow:0 6px 14px -8px rgba(20,32,58,.18)}
+.panel h3{font-family:var(--display);font-weight:700;font-size:1.6rem;margin:0 0 6px;line-height:1.05}
+
+/* bilingual help */
+.bi{display:inline}
+.enb{font-family:var(--body);font-size:.72rem;font-weight:700;border:1.5px solid currentColor;background:transparent;border-radius:6px;padding:0 5px;margin-left:6px;vertical-align:2px;opacity:.7;transition:opacity .15s,transform .15s var(--spring)}
+.enb:hover{opacity:1;transform:translateY(-1px)}
+.en{display:none;font-style:italic;color:var(--muted);font-size:.93em;margin-top:3px}
+.bi.open .en,body.all-en .en{display:block}
+.sign .en{color:#AEB9D0}
+
+/* highlights */
+.pp{font-weight:700;padding:0 .22em;border-radius:5px;white-space:nowrap}
+.pp.A{background:var(--akk);color:#fff}
+.pp.D{background:var(--dat);color:#14203A}
+.pp.n{background:color-mix(in srgb,var(--text) 12%,transparent)}
+.pill{display:inline-block;font-size:.78rem;font-weight:700;border-radius:999px;padding:1px 9px;vertical-align:2px}
+.pill.A{background:var(--akk);color:#fff}.pill.D{background:var(--dat);color:#14203A}
+
+/* buttons */
+.btn{border:2px solid var(--text);background:var(--surface);border-radius:999px;padding:8px 18px;font-weight:600;transition:transform .15s var(--spring),background .2s,color .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:scale(.96)}
+.btn.primary{background:var(--line);border-color:var(--line);color:#fff}
+.btn[disabled]{opacity:.4;cursor:not-allowed;transform:none}
+.btn.sel{background:var(--text);color:var(--surface)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.nextrow{display:flex;justify-content:flex-end;margin-top:18px}
+
+/* ---------- Station 1: map ---------- */
+.mapgrid{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;align-items:start}
+@media (max-width:760px){.mapgrid{grid-template-columns:1fr}}
+.map{width:100%;height:auto;display:block;background:color-mix(in srgb,var(--akk) 7%,var(--surface));border-radius:14px;border:1px solid var(--border)}
+.map .spoke{stroke:var(--border);stroke-width:3;stroke-dasharray:6 7}
+.map .place{cursor:pointer}
+.map .place circle{fill:var(--surface);stroke:var(--text);stroke-width:3;transition:stroke .2s,stroke-width .2s}
+.map .place:hover circle,.map .place:focus-visible circle{stroke:var(--line)}
+.map .place:focus{outline:none}
+.map .place.sel circle{stroke:var(--line);stroke-width:6}
+.map .place text.l{font-family:var(--display);font-weight:700;font-size:18px;fill:var(--text);text-anchor:middle}
+.map .place text.e{font-size:30px;text-anchor:middle;dominant-baseline:central}
+.map #route{stroke-width:7;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;fill:none}
+.map #route.draw{animation:draw .9s var(--out) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+#fig{transition:transform .9s var(--spring)}
+#fig.jump{transition:none}
+#fig.stay circle{animation:stay 1.2s ease-in-out 2}
+@keyframes stay{50%{r:19}}
+.dirs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.dir{border:2px solid var(--text);background:var(--surface);border-radius:12px;padding:10px 4px;font-family:var(--display);font-weight:700;font-size:1.15rem;white-space:nowrap;line-height:1;transition:transform .15s var(--spring)}
+.dir small{display:block;font-family:var(--body);font-weight:500;font-size:.78rem;color:var(--muted);margin-top:4px}
+.dir:hover{transform:translateY(-3px)}
+.dir:active{transform:scale(.95)}
+.dir.sel{background:var(--text);color:var(--surface)}
+.dir.sel small{color:inherit;opacity:.75}
+.bigsent{font-family:var(--display);font-weight:700;font-size:clamp(1.7rem,4.8vw,2.3rem);line-height:1.15;margin:4px 0 10px}
+.note{border-left:5px solid var(--line);padding:4px 0 4px 12px;margin-top:10px}
+.hint{color:var(--muted)}
+
+/* ---------- MC items ---------- */
+.item{border-top:1px solid var(--border);padding:16px 0}
+.item:first-child{border-top:0;padding-top:4px}
+.q{font-size:1.18rem;font-weight:500;margin-bottom:10px}
+.q .blank{display:inline-block;min-width:3.2em;border-bottom:3px solid var(--text);text-align:center}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{border:2px solid var(--border);background:var(--surface);border-radius:10px;padding:7px 14px;font-weight:600;transition:transform .15s var(--spring),border-color .2s,background .2s}
+.opt:hover:not([disabled]){transform:translateY(-2px);border-color:var(--text)}
+.opt:active:not([disabled]){transform:scale(.96)}
+.opt[disabled]{cursor:default}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--surface));animation:pop .35s var(--spring)}
+.opt.wrong{border-color:var(--err);background:color-mix(in srgb,var(--err) 12%,var(--surface));animation:shake .3s}
+@keyframes pop{50%{transform:scale(1.08)}}
+@keyframes shake{25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-3px)}}
+.why{margin-top:10px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--text) 5%,transparent);font-size:.98rem}
+.why b.v{font-family:var(--display);font-size:1.15rem;margin-right:6px}
+.why b.v.ok{color:var(--ok)}.why b.v.no{color:var(--err)}
+.summary{margin-top:14px;font-family:var(--display);font-weight:700;font-size:1.4rem}
+
+/* ---------- Station 2: category map ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--border);background:var(--surface);border-radius:999px;padding:6px 14px;font-weight:600;font-size:.95rem;transition:transform .15s var(--spring)}
+.chip:hover{transform:translateY(-2px)}
+.chip:active{transform:scale(.96)}
+.chip.sel{background:var(--text);color:var(--surface);border-color:var(--text)}
+.chip.seen::after{content:" ✓";color:var(--line)}
+.chip.sel.seen::after{color:#FF8CC6}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+@media (max-width:640px){.trio{grid-template-columns:1fr}}
+.col{border-radius:14px;padding:14px 14px 16px;background:var(--surface);border:1px solid var(--border);position:relative;overflow:hidden}
+.col .qw{font-family:var(--display);font-weight:800;font-size:1.5rem;line-height:1}
+.col .glyph{position:absolute;right:10px;top:2px;font-family:var(--display);font-weight:800;font-size:3.6rem;opacity:.18;line-height:1}
+.col .ph{font-size:1.35rem;font-weight:600;margin:10px 0 8px}
+.col.to{border-top:6px solid var(--akk)}
+.col.at{border-top:6px solid var(--dat)}
+.col.fr{border-top:6px solid var(--line)}
+.col.swap .ph{animation:pop .35s var(--spring)}
+.rule{font-size:1.08rem}
+.fun{display:flex;gap:14px;align-items:flex-start;background:var(--dat);color:#14203A;border-radius:16px;padding:18px 20px;transform:rotate(-.6deg);margin:22px 0}
+.fun .big{font-size:3.4rem;line-height:1}
+.fun h3{margin:0 0 4px}
+.fun .en{color:#3A4560}
+
+.col .ex{margin-top:12px;padding-top:10px;border-top:1px dashed var(--border);font-size:1rem;line-height:1.45}
+.col .ex .pp{font-size:.95em}
+/* ---------- Station 4: match ---------- */
+.msent{margin:16px 0 0;padding-left:20px;display:grid;gap:6px}
+.msent li{animation:enterUp .4s var(--out) both}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:12px 22px}
+.match .c{display:flex;flex-direction:column;gap:10px}
+.mt{border:2px solid var(--border);background:var(--surface);border-radius:12px;padding:10px 12px;font-weight:700;font-size:1.15rem;text-align:left;transition:transform .15s var(--spring),border-color .2s,background .2s}
+.mt:hover:not([disabled]){transform:translateX(3px);border-color:var(--text)}
+.mt.pick{border-color:var(--line);background:color-mix(in srgb,var(--line) 12%,var(--surface))}
+.mt.bad{animation:shake .3s;border-color:var(--err)}
+.mt[disabled]{cursor:default}
+.mt.ok.A{background:var(--akk);border-color:var(--akk);color:#fff}
+.mt.ok.D{background:var(--dat);border-color:var(--dat);color:#14203A}
+.mt .ex{display:block;font-weight:500;font-size:.85rem;opacity:.85}
+
+/* ---------- Station 5: flip cards ---------- */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:14px}
+.fc{perspective:900px;height:250px;background:none;border:0;padding:0;text-align:left}
+.fc .in{position:relative;width:100%;height:100%;transition:transform .6s var(--spring);transform-style:preserve-3d}
+.fc.flip .in{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid var(--border)}
+.fc .front{background:var(--surface)}
+.fc .front{border-bottom:7px solid var(--line)}
+.fc .back{background:var(--sign);color:#fff;transform:rotateY(180deg);border:0}
+.fc .fq{font-family:var(--display);font-weight:800;font-size:1.9rem;line-height:1}
+.fc .fh{color:var(--muted);font-size:.9rem}
+.fc .fa{font-family:var(--display);font-weight:800;font-size:1.6rem;line-height:1.05}
+.fc .fx{font-size:.92rem;line-height:1.35;margin-bottom:5px}
+.fc .fe{font-style:italic;color:#AEB9D0;font-size:.85rem}
+.fc:hover .in{transform:translateY(-3px)}
+.fc.flip:hover .in{transform:rotateY(180deg) translateY(-3px)}
+.counter{font-family:var(--display);font-weight:700;font-size:1.2rem;color:var(--muted)}
+
+/* ---------- Finale ---------- */
+.prog{height:10px;background:var(--border);border-radius:10px;overflow:hidden;margin:4px 0 16px}
+.prog i{display:block;height:100%;background:var(--line);width:0;transition:width .5s var(--out)}
+.result{text-align:center;padding:10px 0}
+.result .score{font-family:var(--display);font-weight:800;font-size:clamp(4rem,16vw,8rem);line-height:.9;color:var(--line)}
+.review{text-align:left;margin-top:16px}
+.review li{margin-bottom:8px}
+
+/* ---------- Announcement + confetti ---------- */
+.announce{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);transform:translate(-50%,-160%);z-index:50;background:var(--sign);color:#fff;border-radius:14px;border-left:10px solid var(--line);padding:12px 16px;display:flex;gap:14px;align-items:center;box-shadow:0 20px 40px -12px rgba(0,0,0,.45);transition:transform .6s var(--spring);width:min(560px,calc(100% - 24px))}
+.announce.show{transform:translate(-50%,0)}
+.announce .t{font-family:var(--display);font-weight:700;font-size:1.35rem;line-height:1.05;flex:1}
+.announce .t small{display:block;font-family:var(--body);font-weight:500;font-size:.85rem;color:#AEB9D0}
+.announce .btn{border-color:#fff;background:#fff;color:var(--sign);white-space:nowrap}
+.confetti{position:fixed;top:-20px;width:10px;height:14px;z-index:60;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+footer{margin-top:40px;padding-top:16px;border-top:2px solid var(--border);color:var(--muted);font-size:.92rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+footer strong{color:var(--text)}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="sign">
+    <div class="deco" aria-hidden="true">U</div>
+    <h1><span class="g gA" aria-hidden="true">→</span>Wohin?<br><span class="g gD" aria-hidden="true">●</span>Wo?<br><span class="g gF" aria-hidden="true">←</span>Woher?</h1>
+    <p class="sub" data-bi="Local prepositions: nach, in, an, auf, zu, bei, aus, von – with their question words, cases and other uses. Six stations, one line.">Lokale Präpositionen: nach, in, an, auf, zu, bei, aus, von – mit Fragewörtern, Kasus und anderen Bedeutungen. Sechs Stationen, eine Linie.</p>
+    <div class="tools">
+      <button class="tbtn" id="enAll" aria-pressed="false">EN-Hilfe: aus</button>
+      <button class="tbtn" id="sound" aria-pressed="true">🔔 Ton: an</button>
+    </div>
+  </div>
+  <div class="legend" aria-label="Legende">
+    <span><i class="sw" style="background:var(--akk)"></i>Akkusativ</span>
+    <span><i class="sw" style="background:var(--dat)"></i>Dativ</span>
+    <span>→ wohin</span><span>● wo</span><span>← woher</span>
+  </div>
+  <div class="linewrap"><nav class="line" id="line" aria-label="Stationen"><div class="track"></div><div class="fill" id="fill"></div><div class="train" id="train" aria-hidden="true">🚇</div></nav></div>
+</header>
+
+<main>
+<!-- ============ STATION 1 ============ -->
+<section class="station" id="s0">
+  <div class="sthead">
+    <div class="num">Station 1</div>
+    <h2>Wo? Wohin? Woher?</h2>
+    <p data-bi="Every place has three forms. Tap a place, then pick a question – watch where 'ich' goes.">Jeder Ort hat drei Formen. Tippe auf einen Ort und wähle dann eine Frage – schau, wohin „ich“ geht.</p>
+  </div>
+  <div class="mapgrid">
+    <svg class="map" id="map" viewBox="0 0 600 430" role="group" aria-label="Karte mit Orten"></svg>
+    <div class="panel">
+      <div class="dirs">
+        <button class="dir" data-dir="to">→ Wohin?<small>Ziel</small></button>
+        <button class="dir" data-dir="at">● Wo?<small>Position</small></button>
+        <button class="dir" data-dir="from">← Woher?<small>Herkunft</small></button>
+      </div>
+      <div id="s1out"><p class="hint" data-bi="Tap a place on the map.">Tippe auf einen Ort auf der Karte.</p></div>
+    </div>
+  </div>
+  <div class="panel">
+    <h3 data-bi="Test yourself: which question does each sentence answer?">Teste dich: Welche Frage beantwortet der Satz?</h3>
+    <div id="s1test"></div>
+  </div>
+  <div class="nextrow"><button class="btn primary" data-go="1">Weiter zur Station 2</button></div>
+</section>
+
+<!-- ============ STATION 2 ============ -->
+<section class="station" id="s1">
+  <div class="sthead">
+    <div class="num">Station 2</div>
+    <h2>Die Karte</h2>
+    <p data-bi="The type of place decides the preposition. Open all seven types.">Die Art des Ortes entscheidet über die Präposition. Öffne alle sieben Typen.</p>
+  </div>
+  <div class="panel">
+    <div class="chips" id="cats"></div>
+    <div id="catview"></div>
+    <div class="row" style="justify-content:space-between">
+      <button class="btn" id="another">↻ Anderes Beispiel</button>
+      <span class="counter" id="catcount"></span>
+    </div>
+  </div>
+  <div class="fun">
+    <div class="big" aria-hidden="true">🚗</div>
+    <div>
+      <h3 style="font-family:var(--display);font-size:1.5rem">zum Supermarkt oder in den Supermarkt?</h3>
+      <div data-bi="Both are correct, but they mean different things: 'zum Supermarkt' = to it, 'in den Supermarkt' = into it. By car you say 'Ich fahre zum Supermarkt' – taken literally, 'Ich fahre in den Supermarkt' means you drive your car into the shop.">Beides ist richtig, aber es bedeutet etwas anderes: <b>zum</b> Supermarkt = hin, <b>in den</b> Supermarkt = hinein. Mit dem Auto sagt man: Ich fahre <b>zum</b> Supermarkt. Wörtlich heißt „Ich fahre in den Supermarkt“: Du fährst mit dem Auto in den Laden hinein!</div>
+    </div>
+  </div>
+  <div class="nextrow"><button class="btn primary" data-go="2">Weiter zur Station 3</button></div>
+</section>
+
+<!-- ============ STATION 3 ============ -->
+<section class="station" id="s2">
+  <div class="sthead">
+    <div class="num">Station 3</div>
+    <h2>Kasuslabor</h2>
+    <p data-bi="in, an and auf are two-way prepositions (so are über, unter, vor, hinter, neben and zwischen). Destination (wohin?) → accusative. Position (wo?) → dative. nach, zu, bei, aus and von are always dative.">in, an und auf sind Wechselpräpositionen (genauso: über, unter, vor, hinter, neben, zwischen). Ziel (wohin?) → Akkusativ. Position (wo?) → Dativ. nach, zu, bei, aus und von sind immer Dativ.</p>
+  </div>
+  <div class="panel">
+    <h3 data-bi="Part A: position or destination?">Teil A: Position oder Ziel?</h3>
+    <p class="hint" data-bi="Memory trick: the longer question takes the longer case. Wohin → Akkusativ. Wo → Dativ.">Merktrick: Die lange Frage nimmt den langen Kasus. Wohin → Akkusativ. Wo → Dativ.</p>
+    <div id="s3a"></div>
+  </div>
+  <div class="panel">
+    <h3 data-bi="Part B: fill the gap">Teil B: Ergänze die Lücke</h3>
+    <div id="s3b"></div>
+  </div>
+  <div class="nextrow"><button class="btn primary" data-go="3">Weiter zur Station 4</button></div>
+</section>
+
+<!-- ============ STATION 4 ============ -->
+<section class="station" id="s3">
+  <div class="sthead">
+    <div class="num">Station 4</div>
+    <h2>im, am, zum</h2>
+    <p data-bi="We almost always say 'im Kino', not 'in dem Kino'. The long form is only used for emphasis or before a relative clause (in dem Kino, das …). Tap a long form, then its short form.">Man sagt fast immer „im Kino“, nicht „in dem Kino“. Die lange Form benutzt man nur zur Betonung oder vor einem Relativsatz (in dem Kino, das …). Tippe links eine lange Form, dann rechts die kurze.</p>
+  </div>
+  <div class="panel">
+    <div class="match" id="match"></div>
+    <ul class="msent" id="matchlist"></ul>
+    <p class="note" id="matchnote" style="display:none" data-bi="Look at the colours: ins and ans come from 'das' in the accusative, so with places they answer wohin. All the others are dative. zur is the only feminine one. Spoken German has more (aufs, übers, unters), and am and im also appear with time: am Montag, im Mai.">Schau auf die Farben: <b>ins</b> und <b>ans</b> kommen von „das“ im Akkusativ – bei Orten also: wohin. Alle anderen sind Dativ. <b>zur</b> ist die einzige feminine Form. Es gibt noch mehr (aufs, übers, unters), und am und im gibt es auch bei der Zeit: am Montag, im Mai.</p>
+  </div>
+  <div class="panel">
+    <h3 data-bi="Round 2: which short form fits?">Runde 2: Welche Kurzform passt?</h3>
+    <div id="s4b"></div>
+  </div>
+  <div class="nextrow"><button class="btn primary" data-go="4">Weiter zur Station 5</button></div>
+</section>
+
+<!-- ============ STATION 5 ============ -->
+<section class="station" id="s4">
+  <div class="sthead">
+    <div class="num">Station 5</div>
+    <h2>Mehr als Orte</h2>
+    <p data-bi="The same prepositions also talk about time, go with verbs and live in fixed expressions. Here the wo/wohin rule doesn't help: learn them as chunks. Tap a card to flip it.">Dieselben Präpositionen gibt es auch bei Zeit, bei Verben und in festen Ausdrücken. Hier hilft die Wo/Wohin-Regel nicht: Lerne sie als Block. Tippe auf eine Karte.</p>
+  </div>
+  <div class="panel">
+    <div class="row" style="justify-content:space-between">
+      <div class="chips" id="fctabs"></div>
+      <span class="counter" id="fccount"></span>
+    </div>
+    <p class="note" id="fcnote"></p>
+    <div class="cards" id="cards"></div>
+  </div>
+  <div class="nextrow"><button class="btn primary" data-go="5">Weiter zum Finale</button></div>
+</section>
+
+<!-- ============ STATION 6 ============ -->
+<section class="station" id="s5">
+  <div class="sthead">
+    <div class="num">Endstation</div>
+    <h2>Finale</h2>
+    <p data-bi="Twelve mixed questions from all stations. New order every time.">Zwölf gemischte Fragen aus allen Stationen. Jedes Mal in neuer Reihenfolge.</p>
+  </div>
+  <div class="panel" id="final"></div>
+</section>
+</main>
+
+<footer>
+  <span><strong>Class of Coffee – with AI assistance</strong></span>
+  <span>Grundlage: „Lokale Präpositionen im Deutschen“, Sprachschule Aktiv Ingolstadt</span>
+</footer>
+</div>
+
+<div class="announce" id="announce" role="status" aria-live="polite">
+  <div class="t" id="annText"></div>
+  <button class="btn" id="annGo">Weiterfahren</button>
+</div>
+
+<script>
+/* ================= helpers ================= */
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => s;
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const CASE = {A:'Akkusativ', D:'Dativ'};
+const pill = c => `<span class="pill ${c}">${CASE[c]}</span>`;
+const hl = (p,c) => `<b class="pp ${c}">${p}</b>`;
+// tokens [[text|A]] -> highlighted; neutral if not revealed
+const tok = (s, reveal=true) => s.replace(/\[\[(.+?)\|([AD])\]\]/g, (_,t,c) => `<b class="pp ${reveal?c:'n'}">${t}</b>`);
+const bi = (de, en) => `<span class="bi">${de}<button class="enb" type="button" aria-label="English">EN</button><span class="en">${en}</span></span>`;
+
+function applyBi(root=document){
+  root.querySelectorAll('[data-bi]').forEach(el=>{
+    el.innerHTML = bi(el.innerHTML, el.dataset.bi);
+    el.removeAttribute('data-bi');
+  });
+}
+document.addEventListener('click', e=>{
+  const b = e.target.closest('.enb');
+  if (b){ e.stopPropagation(); b.parentElement.classList.toggle('open'); }
+}, true);
+
+/* sound: two-tone station chime */
+let soundOn = true, actx;
+function chime(){
+  if (!soundOn) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    [[659.3,0],[523.3,.32]].forEach(([f,t])=>{
+      const o=actx.createOscillator(), g=actx.createGain();
+      o.type='sine'; o.frequency.value=f;
+      g.gain.setValueAtTime(0,actx.currentTime+t);
+      g.gain.linearRampToValueAtTime(.18,actx.currentTime+t+.02);
+      g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+t+.6);
+      o.connect(g).connect(actx.destination); o.start(actx.currentTime+t); o.stop(actx.currentTime+t+.65);
+    });
+  }catch(e){}
+}
+function confetti(n=90){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cols=['#E5007D','#2450E8','#F2A900','#12A36B','#FFFFFF'];
+  for(let i=0;i<n;i++){
+    const d=document.createElement('div'); d.className='confetti';
+    d.style.left=Math.random()*100+'vw'; d.style.background=cols[i%cols.length];
+    d.style.animationDuration=(1.8+Math.random()*1.8)+'s'; d.style.animationDelay=(Math.random()*.4)+'s';
+    d.style.borderRadius = Math.random()>.5?'50%':'2px';
+    document.body.appendChild(d); setTimeout(()=>d.remove(),4200);
+  }
+}
+
+/* ================= line nav ================= */
+const STATIONS = ['Drei Fragen','Die Karte','Kasuslabor','im, am, zum','Mehr als Orte','Finale'];
+const done = STATIONS.map(()=>false);
+let current = 0;
+const line = $('#line');
+const pos = i => 8 + i*(84/(STATIONS.length-1));
+STATIONS.forEach((name,i)=>{
+  const b=document.createElement('button'); b.className='stop'; b.style.left=pos(i)+'%';
+  b.innerHTML=`<span class="dot"></span><span class="lbl">${name}</span>`;
+  b.setAttribute('aria-label',`Station ${i+1}: ${name}`);
+  b.onclick=()=>go(i); line.appendChild(b);
+});
+function renderLine(){
+  line.querySelectorAll('.stop').forEach((s,i)=>{s.classList.toggle('active',i===current);s.classList.toggle('done',done[i]);});
+  $('#train').style.left=pos(current)+'%';
+  $('#fill').style.width=(pos(current)-8)+'%';
+  const lw=$('.linewrap'); if(lw.scrollWidth>lw.clientWidth) lw.scrollTo({left:lw.scrollWidth*pos(current)/100-lw.clientWidth/2,behavior:'smooth'});
+}
+function go(i){
+  current=i;
+  document.querySelectorAll('.station').forEach((s,j)=>s.classList.toggle('active',j===i));
+  renderLine(); hideAnnounce();
+  if (i===5 && !finalStarted) startFinal();
+  $('#s'+i).scrollIntoView({behavior:'smooth',block:'start'});
+}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go));
+let annTimer;
+function markDone(i){
+  if (done[i]) return;
+  done[i]=true; renderLine(); chime();
+  const a=$('#announce');
+  if (i<STATIONS.length-1){
+    $('#annText').innerHTML=`🚇 Nächster Halt: ${STATIONS[i+1]}<small>Station ${i+1} geschafft · Station ${i+1} complete</small>`;
+    $('#annGo').style.display=''; $('#annGo').onclick=()=>go(i+1);
+  } else {
+    $('#annText').innerHTML=`🏁 Endstation! Bitte alle aussteigen.<small>You've completed the whole line.</small>`;
+    $('#annGo').style.display='none';
+  }
+  a.classList.add('show'); clearTimeout(annTimer); annTimer=setTimeout(hideAnnounce,7000);
+}
+function hideAnnounce(){ $('#announce').classList.remove('show'); }
+
+$('#enAll').onclick=e=>{const on=document.body.classList.toggle('all-en');e.target.setAttribute('aria-pressed',on);e.target.textContent='EN-Hilfe: '+(on?'an':'aus');};
+$('#sound').onclick=e=>{soundOn=!soundOn;e.target.setAttribute('aria-pressed',soundOn);e.target.textContent=(soundOn?'🔔 Ton: an':'🔕 Ton: aus');};
+
+/* ================= generic MC ================= */
+function mcList(container, items, {shuffleOpts=true, onDone}={}){
+  let answered=0, correct=0;
+  items.forEach(it=>{
+    const el=makeItem(it, shuffleOpts, ok=>{answered++; if(ok) correct++;
+      if (answered===items.length){
+        const s=document.createElement('div'); s.className='summary';
+        s.innerHTML=`${correct} / ${items.length} richtig ${correct===items.length?'– fehlerfrei! 🎯':''}`;
+        container.appendChild(s); onDone && onDone(correct, items.length);
+      }});
+    container.appendChild(el);
+  });
+}
+function renderQ(it, reveal){
+  let q = it.q;
+  if (q.includes('___')) q = q.replace('___', reveal ? it.fill : '<span class="blank">&nbsp;</span>');
+  return tok(q, reveal);
+}
+function makeItem(it, shuffleOpts, onAnswer){
+  const el=document.createElement('div'); el.className='item';
+  const qd=document.createElement('div'); qd.className='q'; qd.innerHTML=renderQ(it,false);
+  const od=document.createElement('div'); od.className='opts';
+  const order = shuffleOpts ? shuffle(it.o.map((_,i)=>i)) : it.o.map((_,i)=>i);
+  order.forEach(i=>{
+    const b=document.createElement('button'); b.className='opt'; b.innerHTML=it.o[i];
+    b.onclick=()=>{
+      const ok = i===it.a;
+      od.querySelectorAll('.opt').forEach(x=>x.disabled=true);
+      b.classList.add(ok?'right':'wrong');
+      if(!ok) [...od.children].find(x=>x.innerHTML===it.o[it.a])?.classList.add('right');
+      qd.innerHTML=renderQ(it,true);
+      const w=document.createElement('div'); w.className='why';
+      w.innerHTML=`<b class="v ${ok?'ok':'no'}">${ok?'Richtig!':'Nicht ganz.'}</b>`+bi(tok(it.why[0]), it.why[1]);
+      el.appendChild(w);
+      onAnswer(ok, it);
+    };
+    od.appendChild(b);
+  });
+  el.append(qd,od); return el;
+}
+
+/* ================= STATION 1: map ================= */
+const C=[300,215];
+const caseOf = s => (s.match(/\[\[.+?\|([AD])\]\]/)||[])[1];
+const places=[
+ {n:'Berlin',e:'🏙️',x:100,y:78,
+  to:['Ich fahre [[nach|D]] Berlin.','Wir sind letztes Jahr [[nach|D]] Berlin geflogen.','Fährst du am Wochenende [[nach|D]] Berlin?'],
+  at:['Ich bin [[in|D]] Berlin.','Meine Schwester arbeitet [[in|D]] Berlin.','Wir haben drei Tage [[in|D]] Berlin verbracht.'],
+  fr:['Ich komme [[aus|D]] Berlin.','Der Zug [[aus|D]] Berlin hat Verspätung.','Wann kommst du [[aus|D]] Berlin zurück?'],
+  note:['Stadt ohne Artikel → nach / in / aus. Alle drei Präpositionen verlangen den Dativ – ohne Artikel sieht man das nur nicht.','City without an article → nach / in / aus. All three prepositions take the dative – you just can’t see it without an article.']},
+ {n:'die Schweiz',e:'🧀',x:300,y:62,
+  to:['Ich fahre [[in die|A]] Schweiz.','Im Winter fliegen wir [[in die|A]] Schweiz.','Meine Kollegin ist [[in die|A]] Schweiz gezogen.'],
+  at:['Ich bin [[in der|D]] Schweiz.','Mein Onkel wohnt [[in der|D]] Schweiz.','[[In der|D]] Schweiz spricht man auch Französisch.'],
+  fr:['Ich komme [[aus der|D]] Schweiz.','Diese Schokolade kommt [[aus der|D]] Schweiz.','Er ist gestern [[aus der|D]] Schweiz zurückgekommen.'],
+  note:['Land mit Artikel → wie ein Gebäude: in + Akkusativ / in + Dativ / aus + Dativ.','Country with an article → treat it like a building: in + accusative / in + dative / aus + dative.']},
+ {n:'der Supermarkt',e:'🛒',x:500,y:78,
+  to:['Ich gehe [[in den|A]] Supermarkt.','Die Kinder laufen schnell [[in den|A]] Supermarkt.','Gehst du noch kurz [[in den|A]] Supermarkt?'],
+  at:['Ich bin [[im|D]] Supermarkt.','Ich kaufe die Milch [[im|D]] Supermarkt.','[[Im|D]] Supermarkt ist es heute sehr voll.'],
+  fr:['Ich komme [[aus dem|D]] Supermarkt.','Er kommt gerade mit zwei Taschen [[aus dem|D]] Supermarkt.','Wann kommst du [[aus dem|D]] Supermarkt raus?'],
+  note:['Gebäude → in. Wohin? Akkusativ (in den). Wo? Dativ (im = in dem). Woher? aus + Dativ.','Building → in. Where to? accusative (in den). Where? dative (im = in dem). Where from? aus + dative.']},
+ {n:'der Strand',e:'🏖️',x:535,y:230,
+  to:['Ich gehe [[an den|A]] Strand.','Nach dem Frühstück laufen wir [[an den|A]] Strand.','Fahrt ihr morgen [[an den|A]] Strand?'],
+  at:['Ich liege [[am|D]] Strand.','Wir haben den ganzen Tag [[am|D]] Strand verbracht.','[[Am|D]] Strand gibt es ein kleines Café.'],
+  fr:['Ich komme [[vom|D]] Strand.','Die Kinder kommen müde [[vom|D]] Strand zurück.','Sie hat Muscheln [[vom|D]] Strand mitgebracht.'],
+  note:['Wasser und Ränder → an. Woher? von – nicht aus!','Water and edges → an. Where from? von – not aus!']},
+ {n:'die Insel',e:'🏝️',x:440,y:350,
+  to:['Ich fahre [[auf die|A]] Insel.','Morgen nehmen wir die Fähre [[auf die|A]] Insel.','Wie kommt man [[auf die|A]] Insel?'],
+  at:['Ich bin [[auf der|D]] Insel.','[[Auf der|D]] Insel gibt es keine Autos.','Wir haben eine Woche [[auf der|D]] Insel gewohnt.'],
+  fr:['Ich komme [[von der|D]] Insel.','Die letzte Fähre [[von der|D]] Insel fährt um 18 Uhr.','Sind sie schon [[von der|D]] Insel zurück?'],
+  note:['Inseln, Berge, Plätze, Events → auf. Woher? von.','Islands, mountains, squares, events → auf. Where from? von.']},
+ {n:'der Arzt',e:'🩺',x:160,y:350,
+  to:['Ich gehe [[zum|D]] Arzt.','Mit Fieber musst du [[zum|D]] Arzt gehen!','Morgen bringe ich meinen Sohn [[zum|D]] Arzt.'],
+  at:['Ich bin [[beim|D]] Arzt.','Ich habe eine Stunde [[beim|D]] Arzt gewartet.','Sie hat morgen einen Termin [[beim|D]] Arzt.'],
+  fr:['Ich komme [[vom|D]] Arzt.','Ich habe ein Rezept [[vom|D]] Arzt bekommen.','Wann bist du [[vom|D]] Arzt zurückgekommen?'],
+  note:['Personen und Firmen → zu / bei / von. Immer Dativ – auch bei Wohin!','People and businesses → zu / bei / von. Always dative – even for where to!']},
+ {n:'zu Hause',e:'🏠',x:65,y:230,
+  to:['Ich gehe [[nach|D]] Hause.','Nach der Arbeit fahre ich direkt [[nach|D]] Hause.','Wann kommst du heute [[nach|D]] Hause?'],
+  at:['Ich bin [[zu|D]] Hause.','Am Sonntag bleiben wir [[zu|D]] Hause.','Ist deine Mutter [[zu|D]] Hause?'],
+  fr:['Ich komme [[von zu|D]] Hause.','Sie ist mit 19 [[von zu|D]] Hause ausgezogen.','Ich bin um acht Uhr [[von zu|D]] Hause losgegangen.'],
+  note:['Feste Formen, einfach lernen: nach Hause / zu Hause / von zu Hause.','Fixed forms – just learn them: nach Hause / zu Hause / von zu Hause.']},
+];
+const svg=$('#map');
+let svgHTML='';
+places.forEach(p=>svgHTML+=`<line class="spoke" x1="${C[0]}" y1="${C[1]}" x2="${p.x}" y2="${p.y}"/>`);
+svgHTML+=`<line id="route" pathLength="1" x1="0" y1="0" x2="0" y2="0"/>`;
+svgHTML+=`<circle cx="${C[0]}" cy="${C[1]}" r="9" fill="var(--text)"/><text x="${C[0]}" y="${C[1]+30}" text-anchor="middle" style="font-family:var(--display);font-weight:700;font-size:17px;fill:var(--muted)">hier</text>`;
+places.forEach((p,i)=>svgHTML+=`<g class="place" data-i="${i}" tabindex="0" role="button" aria-label="${p.n}"><circle cx="${p.x}" cy="${p.y}" r="34"/><text class="e" x="${p.x}" y="${p.y+2}">${p.e}</text><text class="l" x="${p.x}" y="${p.y+56}">${p.n}</text></g>`);
+svgHTML+=`<g id="fig" style="transform:translate(${C[0]}px,${C[1]-26}px)"><circle r="15" fill="#E5007D" stroke="#fff" stroke-width="3"/><text y="4" text-anchor="middle" fill="#fff" style="font:700 11px var(--body)">ich</text></g>`;
+svg.innerHTML=svgHTML;
+
+let selP=null, selDir='to'; const sIdx={};
+const fig=$('#fig'), route=$('#route');
+const figAt = p => `translate(${p.x+30}px,${p.y-34}px)`;
+const figHome = `translate(${C[0]}px,${C[1]-26}px)`;
+function setFig(t, instant){ if(instant){fig.classList.add('jump');fig.style.transform=t;void fig.getBoundingClientRect();requestAnimationFrame(()=>fig.classList.remove('jump'));} else fig.style.transform=t; }
+function drawRoute(x1,y1,x2,y2,col){
+  route.setAttribute('x1',x1);route.setAttribute('y1',y1);route.setAttribute('x2',x2);route.setAttribute('y2',y2);
+  route.style.stroke=col; route.classList.remove('draw'); void route.getBoundingClientRect(); route.classList.add('draw');
+}
+function play(advance){
+  if(selP===null) return;
+  const p=places[selP], list=p[selDir==='from'?'fr':selDir], key=selP+selDir;
+  sIdx[key] = advance ? ((sIdx[key]||0)+1)%list.length : (sIdx[key]||0);
+  const sent=list[sIdx[key]], c=caseOf(sent);
+  const col = c==='A' ? 'var(--akk)' : 'var(--dat)';
+  if(!advance){
+    fig.classList.remove('stay');
+    if (selDir==='to'){ setFig(figHome,true); setTimeout(()=>setFig(figAt(p)),40); drawRoute(C[0],C[1],p.x,p.y,col); }
+    else if (selDir==='from'){ setFig(figAt(p),true); setTimeout(()=>setFig(figHome),40); drawRoute(p.x,p.y,C[0],C[1],col); }
+    else { setFig(figAt(p)); route.classList.remove('draw'); setTimeout(()=>fig.classList.add('stay'),600); }
+  }
+  const q = {to:'→ Wohin?',at:'● Wo?',from:'← Woher?'}[selDir];
+  $('#s1out').innerHTML=`<div class="hint">${q}</div><div class="bigsent">${tok(sent)}</div>
+    <div class="row" style="justify-content:space-between">${pill(c)}<button class="btn" id="s1more">↻ Anderer Satz <span class="hint">(${sIdx[key]+1}/${list.length})</span></button></div>
+    <div class="note">${bi(p.note[0],p.note[1])}</div>`;
+  $('#s1more').onclick=()=>play(true);
+}
+svg.querySelectorAll('.place').forEach(g=>{
+  const pick=()=>{svg.querySelectorAll('.place').forEach(x=>x.classList.remove('sel'));g.classList.add('sel');selP=+g.dataset.i;play();};
+  g.addEventListener('click',pick);
+  g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick();}});
+});
+document.querySelectorAll('.dir').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.dir').forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); selDir=b.dataset.dir;
+  if (selP===null){ $('#s1out').innerHTML=`<p class="hint">${bi('Jetzt tippe auf einen Ort.','Now tap a place.')}</p>`; } else play();
+});
+$('.dir[data-dir="to"]').classList.add('sel');
+
+const QW=['→ Wohin?','● Wo?','← Woher?'];
+mcList($('#s1test'),[
+ {q:'Wir fahren morgen [[in die|A]] Berge.',o:QW,a:0,why:['Bewegung zu einem Ziel → Wohin? Darum Akkusativ: in die Berge.','Movement to a destination → where to? So accusative: in die Berge.']},
+ {q:'Meine Eltern wohnen [[in|D]] Hamburg.',o:QW,a:1,why:['wohnen = Position, keine Bewegung → Wo?','wohnen is a position, no movement → where?']},
+ {q:'Sie kommt gerade [[vom|D]] Bäcker.',o:QW,a:2,why:['kommen + von → Woher? Bäcker = Person/Geschäft: zu – bei – von.','kommen + von → where from? A baker’s is a person/business: zu – bei – von.']},
+ {q:'Er liegt den ganzen Tag [[am|D]] Pool.',o:QW,a:1,why:['liegen = Position → Wo? → Dativ: am (= an dem) Pool.','liegen is a position → where? → dative: am (= an dem).']},
+ {q:'Kommst du [[aus|D]] Spanien?',o:QW,a:2,why:['Land ohne Artikel, Herkunft → aus.','Country without an article, origin → aus.']},
+ {q:'Heute Abend gehe ich [[zu|D]] Laura.',o:QW,a:0,why:['Ziel = eine Person → zu. (Wo? bei Laura. Woher? von Laura.)','Destination is a person → zu. (Where? bei Laura. From? von Laura.)']},
+ {q:'Das Paket kommt [[aus|D]] China.',o:QW,a:2,why:['Herkunft aus einem Land ohne Artikel → aus.','Origin from a country without an article → aus.']},
+ {q:'Wir übernachten heute [[bei|D]] Freunden.',o:QW,a:1,why:['bei + Person = Wo? (in ihrer Wohnung).','bei + person = where? (at their place).']},
+ {q:'Im August fliegen wir [[auf die|A]] Kanaren.',o:QW,a:0,why:['Inseln + Ziel → auf + Akkusativ.','Islands + destination → auf + accusative.']},
+ {q:'Die Kinder spielen [[im|D]] Garten.',o:QW,a:1,why:['spielen = Aktivität an einem Ort, kein Ziel → Wo?','Playing is an activity in a place, no destination → where?']},
+ {q:'Ich hole meinen Sohn [[von der|D]] Schule ab.',o:QW,a:2,why:['Er kommt von der Schule (Ausgangspunkt) → Woher?','He comes from school (starting point) → where from?']},
+ {q:'Stell die Flasche bitte [[in den|A]] Kühlschrank.',o:QW,a:0,why:['stellen = du bewegst etwas zu einem Ziel → Wohin? → Akkusativ.','stellen = you move something to a destination → where to? → accusative.']},
+],{shuffleOpts:false,onDone:()=>markDone(0)});
+
+/* ================= STATION 2: categories ================= */
+const R=(p,c,n,s)=>({p,c,n,s});
+const cats=[
+ {t:'Städte & Länder ohne Artikel',rule:['Kein Artikel? Dann: nach – in – aus. Das gilt für Städte, die meisten Länder und Kontinente. Himmelsrichtungen sind anders: nach Süden, aber im Süden und aus dem Süden.','No article? Then nach – in – aus. That covers cities, most countries and continents. Compass points differ: nach Süden, but im Süden and aus dem Süden.'],
+  ex:[[R('nach','D','München','Morgen fahren wir [[nach|D]] München.'),R('in','D','München','Mein Bruder studiert [[in|D]] München.'),R('aus','D','München','Der Zug [[aus|D]] München kommt um zehn an.')],
+      [R('nach','D','Spanien','Im Sommer fliegen viele Deutsche [[nach|D]] Spanien.'),R('in','D','Spanien','[[In|D]] Spanien isst man spät zu Abend.'),R('aus','D','Spanien','Unsere neue Kollegin kommt [[aus|D]] Spanien.')],
+      [R('nach','D','Afrika','Sie reist nächstes Jahr [[nach|D]] Afrika.'),R('in','D','Afrika','[[In|D]] Afrika gibt es über 50 Länder.'),R('aus','D','Afrika','Diese Kaffeebohnen kommen [[aus|D]] Afrika.')],
+      [R('nach','D','Süden','Im Herbst fliegen die Vögel [[nach|D]] Süden.'),R('im','D','Süden','[[Im|D]] Süden ist es wärmer.'),R('aus dem','D','Süden','Der Wind kommt heute [[aus dem|D]] Süden.')]]},
+ {t:'Länder mit Artikel',rule:['Die Schweiz, die Türkei, die USA, die Niederlande: Sie funktionieren wie Räume. in + Akkusativ / in + Dativ / aus + Dativ. Achtung beim Plural: Im Dativ bekommt das Nomen ein -n (in den Niederlanden).','Die Schweiz, die Türkei, die USA, die Niederlande work like rooms: in + accusative / in + dative / aus + dative. Watch the plural: in the dative the noun adds -n (in den Niederlanden).'],
+  ex:[[R('in die','A','Schweiz','Wir ziehen nächstes Jahr [[in die|A]] Schweiz.'),R('in der','D','Schweiz','[[In der|D]] Schweiz gibt es vier Landessprachen.'),R('aus der','D','Schweiz','Der Käse kommt [[aus der|D]] Schweiz.')],
+      [R('in die','A','Türkei','Im Mai fliegen meine Eltern [[in die|A]] Türkei.'),R('in der','D','Türkei','Sie hat zwei Jahre [[in der|D]] Türkei gelebt.'),R('aus der','D','Türkei','Mein Nachbar kommt [[aus der|D]] Türkei.')],
+      [R('in die','A','USA','Er ist letztes Jahr [[in die|A]] USA gezogen.'),R('in den','D','USA','[[In den|D]] USA sind die Entfernungen riesig.'),R('aus den','D','USA','Sie ist gerade [[aus den|D]] USA zurückgekommen.')],
+      [R('in die','A','Niederlande','Am Wochenende fahren wir [[in die|A]] Niederlande.'),R('in den','D','Niederlanden','[[In den|D]] Niederlanden fahren alle Fahrrad.'),R('aus den','D','Niederlanden','Die Tomaten kommen [[aus den|D]] Niederlanden.')]]},
+ {t:'Gebäude, Räume, Parks, Wälder',rule:['Du gehst hinein: in. Wohin → in + Akkusativ, Wo → in + Dativ, Woher → aus + Dativ. Gehst du nur hin, nicht unbedingt hinein? Dann oft zu: zum Bahnhof, zur Post.','You go inside: in. Where to → in + accusative, where → in + dative, where from → aus + dative. Only going to it, not necessarily inside? Then often zu: zum Bahnhof, zur Post.'],
+  ex:[[R('ins','A','Kino','Heute Abend gehen wir [[ins|A]] Kino.'),R('im','D','Kino','Wir haben uns [[im|D]] Kino kennengelernt.'),R('aus dem','D','Kino','Nach dem Film kommen alle [[aus dem|D]] Kino.')],
+      [R('in die','A','Küche','Bring die Teller bitte [[in die|A]] Küche.'),R('in der','D','Küche','Mein Vater kocht [[in der|D]] Küche.'),R('aus der','D','Küche','Es riecht gut [[aus der|D]] Küche.')],
+      [R('in den','A','Wald','Am Sonntag gehen wir [[in den|A]] Wald.'),R('im','D','Wald','[[Im|D]] Wald ist es kühl und ruhig.'),R('aus dem','D','Wald','Ein Reh kommt [[aus dem|D]] Wald.')],
+      [R('ins','A','Büro','Sie fährt um acht Uhr [[ins|A]] Büro.'),R('im','D','Büro','Ich arbeite drei Tage pro Woche [[im|D]] Büro.'),R('aus dem','D','Büro','Er ist gerade [[aus dem|D]] Büro gekommen.')]]},
+ {t:'Wasser & Ränder',rule:['Du gehst bis zum Rand, nicht hinein: an. Das gilt für Wasser (Meer, See, Fluss) und Ränder oder Seiten (Grenze, Fenster, Wand). Woher → von, nicht aus! („aus dem Meer“ heißt: aus dem Wasser heraus.)','You go up to the edge, not in: an. That covers water (sea, lake, river) and edges or sides (border, window, wall). Where from → von, not aus! ("aus dem Meer" means out of the water itself.)'],
+  ex:[[R('ans','A','Meer','Im Juli fahren wir [[ans|A]] Meer.'),R('am','D','Meer','Meine Tante wohnt direkt [[am|D]] Meer.'),R('vom','D','Meer','Wir sind gestern [[vom|D]] Meer zurückgekommen.')],
+      [R('an den','A','See','Am Wochenende fahren wir [[an den|A]] See.'),R('am','D','See','[[Am|D]] See kann man gut picknicken.'),R('vom','D','See','Der Weg [[vom|D]] See ins Dorf ist kurz.')],
+      [R('ans','A','Fenster','Komm mal [[ans|A]] Fenster!'),R('am','D','Fenster','Sie sitzt [[am|D]] Fenster und liest.'),R('vom','D','Fenster','Geh bitte [[vom|D]] Fenster weg.')],
+      [R('an die','A','Grenze','Der Bus fährt bis [[an die|A]] Grenze.'),R('an der','D','Grenze','[[An der|D]] Grenze gibt es keine Kontrollen mehr.'),R('von der','D','Grenze','Wir kommen gerade [[von der|D]] Grenze.')]]},
+ {t:'Inseln, Berge, Plätze, Events',rule:['Du bist oben drauf, auf einer Fläche oder auf einem Event: auf. Woher → von. Bei Events geht oft auch zu: zur Party, zur Hochzeit.','You’re on top of it, on an open area or at an event: auf. Where from → von. With events zu often works too: zur Party, zur Hochzeit.'],
+  ex:[[R('auf die','A','Insel','Wir fahren mit der Fähre [[auf die|A]] Insel.'),R('auf der','D','Insel','[[Auf der|D]] Insel gibt es nur ein Hotel.'),R('von der','D','Insel','Die letzte Fähre [[von der|D]] Insel fährt um sechs.')],
+      [R('auf den','A','Berg','Am Samstag steigen wir [[auf den|A]] Berg.'),R('auf dem','D','Berg','[[Auf dem|D]] Berg liegt noch Schnee.'),R('vom','D','Berg','Die Wanderer kommen müde [[vom|D]] Berg.')],
+      [R('auf den','A','Marktplatz','Gehen wir später [[auf den|A]] Marktplatz?'),R('auf dem','D','Marktplatz','[[Auf dem|D]] Marktplatz gibt es samstags frisches Gemüse.'),R('vom','D','Marktplatz','Der Bus [[vom|D]] Marktplatz fährt zum Bahnhof.')],
+      [R('auf die','A','Party','Kommst du heute Abend [[auf die|A]] Party?'),R('auf der','D','Party','[[Auf der|D]] Party habe ich viele Leute kennengelernt.'),R('von der','D','Party','Sie ist erst um drei Uhr [[von der|D]] Party gekommen.')],
+      [R('auf die','A','Malediven','In den Flitterwochen fliegen sie [[auf die|A]] Malediven.'),R('auf den','D','Malediven','[[Auf den|D]] Malediven ist das Wasser türkis.'),R('von den','D','Malediven','Sie sind braun gebrannt [[von den|D]] Malediven zurückgekommen.')]]},
+ {t:'Personen & Geschäfte',rule:['Personen und ihre Orte (Arzt, Friseur, Bäcker, Oma, Laura): zu – bei – von. Immer Dativ, auch bei Wohin! bei heißt hier: in der Wohnung oder im Geschäft von jemandem.','People and their places (doctor, hairdresser, baker, grandma, Laura): zu – bei – von. Always dative, even for where to! bei here means at someone’s home or business.'],
+  ex:[[R('zum','D','Arzt','Mit Fieber solltest du [[zum|D]] Arzt gehen.'),R('beim','D','Arzt','Ich war heute Morgen [[beim|D]] Arzt.'),R('vom','D','Arzt','Sie kommt gerade [[vom|D]] Arzt.')],
+      [R('zur','D','Oma','Am Sonntag fahren wir [[zur|D]] Oma.'),R('bei der','D','Oma','Die Kinder schlafen heute [[bei der|D]] Oma.'),R('von der','D','Oma','Wir kommen gerade [[von der|D]] Oma.')],
+      [R('zu','D','Laura','Ich gehe heute Abend [[zu|D]] Laura.'),R('bei','D','Laura','Wir lernen [[bei|D]] Laura für die Prüfung.'),R('von','D','Laura','Ich komme gerade [[von|D]] Laura.')],
+      [R('zum','D','Bäcker','Kannst du schnell [[zum|D]] Bäcker gehen?'),R('beim','D','Bäcker','[[Beim|D]] Bäcker gibt es frische Brezeln.'),R('vom','D','Bäcker','Er bringt Brötchen [[vom|D]] Bäcker mit.')]]},
+ {t:'Zuhause',rule:['Feste Formen, keine Logik – einfach lernen: nach Hause (wohin), zu Hause (wo), von zu Hause (woher). Auch richtig: zuhause.','Fixed forms, no logic – just learn them: nach Hause (where to), zu Hause (where), von zu Hause (where from). Also correct: zuhause.'],
+  ex:[[R('nach','D','Hause','Ich gehe jetzt [[nach|D]] Hause.'),R('zu','D','Hause','Heute bleibe ich [[zu|D]] Hause.'),R('von zu','D','Hause','Ich komme gerade [[von zu|D]] Hause.')],
+      [R('nach','D','Hause','Wann kommst du heute [[nach|D]] Hause?'),R('zu','D','Hause','Ist dein Vater [[zu|D]] Hause?'),R('von zu','D','Hause','Sie ist mit 19 [[von zu|D]] Hause ausgezogen.')],
+      [R('nach','D','Hause','Nach der Party fahren wir mit dem Taxi [[nach|D]] Hause.'),R('zu','D','Hause','[[Zu|D]] Hause ist es am schönsten.'),R('von zu','D','Hause','Ich bin um acht [[von zu|D]] Hause losgegangen.')]]},
+];
+let catI=0; const exI=cats.map(()=>0); const seen=new Set();
+const chipsEl=$('#cats');
+cats.forEach((c,i)=>{const b=document.createElement('button');b.className='chip';b.textContent=c.t;b.onclick=()=>showCat(i);chipsEl.appendChild(b);});
+function showCat(i, swap){
+  catI=i; seen.add(i);
+  [...chipsEl.children].forEach((b,j)=>{b.classList.toggle('sel',j===i);b.classList.toggle('seen',seen.has(j));});
+  const c=cats[i], r=c.ex[exI[i]];
+  const col=(cls,qw,g,x)=>`<div class="col ${cls}${swap?' swap':''}"><span class="glyph" aria-hidden="true">${g}</span><div class="qw">${qw}</div><div class="ph">${hl(x.p,x.c)} ${x.n}</div>${pill(x.c)}<div class="ex">${tok(x.s)}</div></div>`;
+  $('#catview').innerHTML=`<div class="trio">${col('to','Wohin?','→',r[0])}${col('at','Wo?','●',r[1])}${col('fr','Woher?','←',r[2])}</div><p class="rule note">${bi(c.rule[0],c.rule[1])}</p>`;
+  $('#another').innerHTML=`↻ Anderes Beispiel <span class="hint">(${exI[i]+1}/${c.ex.length})</span>`;
+  $('#catcount').textContent=`${seen.size} / ${cats.length} angesehen`;
+  if (seen.size===cats.length) markDone(1);
+}
+$('#another').onclick=()=>{exI[catI]=(exI[catI]+1)%cats[catI].ex.length;showCat(catI,true);};
+showCat(0);
+
+/* ================= STATION 3 ================= */
+const WW=['● Wo? → Dativ','→ Wohin? → Akkusativ'];
+let s3a=false,s3b=false;
+mcList($('#s3a'),[
+ {q:'Das Buch liegt [[auf dem|D]] Tisch.',o:WW,a:0,why:['liegen = Position → Dativ.','liegen (to lie) is a position → dative.']},
+ {q:'Ich lege das Buch [[auf den|A]] Tisch.',o:WW,a:1,why:['legen = ich bewege etwas zu einem Ziel → Akkusativ. Paare: legen/liegen, stellen/stehen, setzen/sitzen, hängen/hängen.','legen = moving something to a destination → accusative. Pairs: legen/liegen, stellen/stehen, setzen/sitzen, hängen/hängen.']},
+ {q:'Die Katze springt [[auf das|A]] Sofa.',o:WW,a:1,why:['Sie springt irgendwohin → Ziel → Akkusativ. (Kurz: aufs Sofa.)','It jumps onto something → destination → accusative. (Short form: aufs Sofa.)']},
+ {q:'Die Katze schläft [[auf dem|D]] Sofa.',o:WW,a:0,why:['schlafen = Position → Dativ.','schlafen (to sleep) is a position → dative.']},
+ {q:'Wir hängen das Bild [[an die|A]] Wand.',o:WW,a:1,why:['hängen + Objekt (hängte, hat gehängt) = Bewegung zum Ziel → Akkusativ.','hängen with an object (hängte, hat gehängt) = moving it to a destination → accusative.']},
+ {q:'Das Bild hängt [[an der|D]] Wand.',o:WW,a:0,why:['hängen ohne Objekt (hing, hat gehangen) = Position → Dativ.','hängen without an object (hing, hat gehangen) = position → dative.']},
+ {q:'Er geht [[im|D]] Park spazieren.',o:WW,a:0,why:['Achtung: Er bewegt sich, aber innerhalb des Parks – kein Ziel. Also Wo? → Dativ.','Careful: he’s moving, but inside the park – there’s no destination. So where? → dative.']},
+ {q:'Sie setzt sich [[an den|A]] Tisch.',o:WW,a:1,why:['sich setzen = Bewegung zu einem Platz → Akkusativ.','sich setzen = moving to a seat → accusative.']},
+ {q:'Wir sitzen schon [[am|D]] Tisch.',o:WW,a:0,why:['sitzen = Position → Dativ: an dem = am.','sitzen = position → dative: an dem = am.']},
+ {q:'Ich habe die Flasche [[in den|A]] Kühlschrank gestellt.',o:WW,a:1,why:['Das Perfekt ändert nichts: stellen ist Bewegung zum Ziel → Akkusativ.','The perfect tense changes nothing: stellen is movement to a destination → accusative.']},
+ {q:'Die Flasche steht [[im|D]] Kühlschrank.',o:WW,a:0,why:['stehen = Position → Dativ.','stehen = position → dative.']},
+ {q:'Der Hund läuft [[in den|A]] Garten.',o:WW,a:1,why:['Er läuft hinein → Ziel → Akkusativ. Aber: Der Hund läuft im Garten herum = innerhalb → Dativ.','He runs into it → destination → accusative. But: Der Hund läuft im Garten herum = inside it → dative.']},
+],{shuffleOpts:false,onDone:()=>{s3a=true;if(s3b)markDone(2);}});
+mcList($('#s3b'),[
+ {q:'Ich stelle die Flasche ___ Kühlschrank.',fill:'[[in den|A]]',o:['in den','in dem','im'],a:0,why:['stellen = Ziel → Akkusativ. der Kühlschrank → in den.','stellen = destination → accusative. der Kühlschrank → in den.']},
+ {q:'Die Milch steht ___ Kühlschrank.',fill:'[[im|D]]',o:['im','ins','in den'],a:0,why:['stehen = Position → Dativ: in dem = im.','stehen = position → dative: in dem = im.']},
+ {q:'Am Wochenende fahren wir ___ Meer.',fill:'[[ans|A]]',o:['ans','am','nach'],a:0,why:['Wasser + Wohin → an + Akkusativ: an das = ans.','Water + where to → an + accusative: an das = ans.']},
+ {q:'Letzten Sommer waren wir zwei Wochen ___ Meer.',fill:'[[am|D]]',o:['am','ans','im'],a:0,why:['Wasser + Wo → an + Dativ: an dem = am.','Water + where → an + dative: an dem = am.']},
+ {q:'Ich gehe heute ___ Friseur.',fill:'[[zum|D]]',o:['zum','beim','in den'],a:0,why:['Person/Geschäft + Wohin → zu + Dativ: zu dem = zum.','Person/business + where to → zu + dative: zu dem = zum.']},
+ {q:'Ich war gestern ___ Friseur.',fill:'[[beim|D]]',o:['beim','zum','im'],a:0,why:['Person/Geschäft + Wo → bei + Dativ.','Person/business + where → bei + dative.']},
+ {q:'Wir fliegen im Juli ___ Türkei.',fill:'[[in die|A]]',o:['in die','nach','in der'],a:0,why:['Land mit Artikel → nicht nach, sondern in + Akkusativ.','Country with an article → not nach but in + accusative.']},
+ {q:'Meine Cousine wohnt ___ USA.',fill:'[[in den|D]]',o:['in den','in die','nach'],a:0,why:['die USA ist Plural. Wo → Dativ Plural: in den USA.','die USA is plural. Where → dative plural: in den USA.']},
+ {q:'Sie kommt ___ Schweiz.',fill:'[[aus der|D]]',o:['aus der','von der','aus die'],a:0,why:['Land mit Artikel + Woher → aus + Dativ.','Country with an article + where from → aus + dative.']},
+ {q:'Die Kinder spielen ___ Garten.',fill:'[[im|D]]',o:['im','in den','zum'],a:0,why:['spielen = Aktivität an einem Ort, kein Ziel → Dativ.','Playing is an activity in a place, not a destination → dative.']},
+ {q:'Ich habe den Mantel ___ Schrank gehängt.',fill:'[[in den|A]]',o:['in den','im','in dem'],a:0,why:['hängen + Objekt (hat gehängt) = Ziel → Akkusativ.','hängen with an object (hat gehängt) = destination → accusative.']},
+ {q:'Der Mantel hängt ___ Schrank.',fill:'[[im|D]]',o:['im','in den','ins'],a:0,why:['hängen ohne Objekt = Position → Dativ.','hängen without an object = position → dative.']},
+ {q:'Setz dich doch ___ Sofa!',fill:'[[aufs|A]]',o:['aufs','auf dem','im'],a:0,why:['sich setzen = Ziel → Akkusativ: auf das = aufs.','sich setzen = destination → accusative: auf das = aufs.']},
+ {q:'Er sitzt den ganzen Abend ___ Sofa.',fill:'[[auf dem|D]]',o:['auf dem','auf das','aufs'],a:0,why:['sitzen = Position → Dativ.','sitzen = position → dative.']},
+ {q:'Wir sind letzte Woche ___ Wien gefahren.',fill:'[[nach|D]]',o:['nach','in','zu'],a:0,why:['Stadt ohne Artikel + Wohin → nach (immer Dativ).','City without an article + where to → nach (always dative).']},
+ {q:'Morgen fahre ich ___ Oma.',fill:'[[zur|D]]',o:['zur','zum','bei der'],a:0,why:['Person + Wohin → zu + Dativ. die Oma → zu der = zur.','Person + where to → zu + dative. die Oma → zu der = zur.']},
+],{onDone:()=>{s3b=true;if(s3a)markDone(2);}});
+
+/* ================= STATION 4: match ================= */
+const pairs=[
+ ['in dem','im','D','Wir treffen uns [[im|D]] Café.'],
+ ['in das','ins','A','Kommst du heute mit [[ins|A]] Kino?'],
+ ['an dem','am','D','Meine Großeltern wohnen [[am|D]] Stadtrand.'],
+ ['an das','ans','A','Fahren wir am Wochenende [[ans|A]] Meer?'],
+ ['zu dem','zum','D','Ich muss noch schnell [[zum|D]] Bahnhof.'],
+ ['zu der','zur','D','Kannst du diesen Brief [[zur|D]] Post bringen?'],
+ ['bei dem','beim','D','Ich habe dich gestern [[beim|D]] Bäcker gesehen.'],
+ ['von dem','vom','D','Er kommt gerade [[vom|D]] Training.'],
+];
+let s4a=false,s4b=false;
+(function(){
+  const m=$('#match'); const L=document.createElement('div'),Rr=document.createElement('div'); L.className=Rr.className='c';
+  let pickL=null, matched=0;
+  shuffle(pairs).forEach(p=>{const b=document.createElement('button');b.className='mt';b.textContent=p[0];b.dataset.k=p[1];
+    b.onclick=()=>{L.querySelectorAll('.mt').forEach(x=>x.classList.remove('pick'));b.classList.add('pick');pickL=b;};L.appendChild(b);});
+  shuffle(pairs).forEach(p=>{const b=document.createElement('button');b.className='mt';b.textContent=p[1];
+    b.onclick=()=>{
+      if(!pickL){b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad');return;}
+      if(pickL.dataset.k===p[1]){
+        [pickL,b].forEach(x=>{x.classList.remove('pick');x.classList.add('ok',p[2]);x.disabled=true;});
+        b.innerHTML=`${p[1]}<span class="ex">${CASE[p[2]]}</span>`;
+        const li=document.createElement('li'); li.innerHTML=tok(p[3]); $('#matchlist').appendChild(li);
+        pickL=null; matched++;
+        if(matched===pairs.length){$('#matchnote').style.display='';s4a=true;if(s4b)markDone(3);}
+      } else {b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad');}
+    };Rr.appendChild(b);});
+  m.append(L,Rr);
+})();
+mcList($('#s4b'),[
+ {q:'Wir gehen heute Abend ___ Theater.',fill:'[[ins|A]]',o:['ins','im','ans'],a:0,why:['Gebäude + Wohin → in + Akkusativ: in das = ins.','Building + where to → in + accusative: in das = ins.']},
+ {q:'Das Konzert ist ___ Samstag.',fill:'[[am|D]]',o:['am','im','ans'],a:0,why:['Zeit: Wochentage → am (an dem).','Time: days of the week → am (an dem).']},
+ {q:'Ich hole die Kinder ___ Kindergarten ab.',fill:'[[vom|D]]',o:['vom','zum','beim'],a:0,why:['abholen von → Woher: von dem = vom.','abholen von → where from: von dem = vom.']},
+ {q:'Gehst du heute noch ___ Apotheke?',fill:'[[zur|D]]',o:['zur','zum','in der'],a:0,why:['die Apotheke + Wohin → zu der = zur.','die Apotheke + where to → zu der = zur.']},
+ {q:'Ich sitze am liebsten ___ Fenster.',fill:'[[am|D]]',o:['am','ans','zum'],a:0,why:['sitzen = Position, Fenster = Rand → an + Dativ: am.','sitzen = position, a window is an edge → an + dative: am.']},
+ {q:'Er liegt mit Grippe ___ Bett.',fill:'[[im|D]]',o:['im','ins','ans'],a:0,why:['liegen = Position → in + Dativ: im.','liegen = position → in + dative: im.']},
+ {q:'Wir müssen morgen ___ Zahnarzt.',fill:'[[zum|D]]',o:['zum','zur','beim'],a:0,why:['Person (der Zahnarzt) + Wohin → zu dem = zum.','Person (der Zahnarzt) + where to → zu dem = zum.']},
+ {q:'Nach dem Kurs gehen wir ___ Café nebenan.',fill:'[[ins|A]]',o:['ins','im','vom'],a:0,why:['Wohin + das Café → in das = ins.','Where to + das Café → in das = ins.']},
+],{onDone:()=>{s4b=true;if(s4a)markDone(3);}});
+
+/* ================= STATION 5: flip cards ================= */
+const decks={
+ 'Zeit':{note:['Tage, Datum, Tageszeiten → am (Ausnahme: in der Nacht). Monate, Jahreszeiten → im. in + Zeit heißt auch: ab jetzt (in zwei Wochen).','Days, dates, times of day → am (exception: in der Nacht). Months, seasons → im. in + a time span also means "from now" (in zwei Wochen).'],cards:[
+  ['___ Montag','Wochentage','am Montag','Am Montag habe ich Deutschkurs.','Am Sonntag sind die Geschäfte geschlossen.','on Monday'],
+  ['___ Mai','Monate','im Mai','Im Mai ist es schon warm.','Im Dezember fahren wir zu meinen Eltern.','in May'],
+  ['___ Sommer','Jahreszeiten','im Sommer','Im Sommer fahren wir ans Meer.','Im Winter gehe ich gern Ski fahren.','in summer'],
+  ['___ Abend','Tageszeiten','am Abend','Am Abend lese ich gern. Aber: in der Nacht!','Am Morgen trinke ich immer einen Kaffee.','in the evening – but: at night'],
+  ['___ 3. Mai','Datum','am 3. Mai','Am 3. Mai habe ich Geburtstag.','Der Kurs beginnt am 15. Oktober.','on 3 May'],
+  ['___ Wochenende','Samstag + Sonntag','am Wochenende','Was machst du am Wochenende?','Am Wochenende schlafe ich lange.','at the weekend'],
+  ['___ zwei Wochen','Zukunft','in zwei Wochen','In zwei Wochen fliege ich nach Berlin.','Der Bus kommt in zehn Minuten.','in two weeks’ time'],
+  ['___ dem Essen','danach','nach dem Essen','Nach dem Essen trinken wir Kaffee.','Nach der Arbeit gehe ich ins Fitnessstudio.','after the meal – nach + Dativ'],
+ ]},
+ 'Verb + Präposition':{note:['Hier gilt keine Wo/Wohin-Regel: Lerne Verb + Präposition + Kasus zusammen. Tipp: auf ist bei Verben meistens Akkusativ.','No wo/wohin rule here: learn verb + preposition + case together. Tip: auf after a verb usually takes the accusative.'],cards:[
+  ['warten ___','Kasus?','auf + Akk.','Ich warte auf den Bus.','Wir warten noch auf eine Antwort.','to wait for'],
+  ['sich freuen ___','etwas kommt noch','auf + Akk.','Ich freue mich auf die Ferien.','Die Kinder freuen sich auf Weihnachten.','to look forward to'],
+  ['denken ___','Kasus?','an + Akk.','Ich denke oft an dich.','Denk bitte an den Termin morgen!','to think of / about'],
+  ['sich erinnern ___','Kasus?','an + Akk.','Erinnerst du dich an den Film?','Ich erinnere mich gut an meinen ersten Schultag.','to remember'],
+  ['antworten ___','eine Nachricht','auf + Akk.','Bitte antworte auf meine Nachricht.','Er hat nicht auf meine Frage geantwortet.','to reply to'],
+  ['teilnehmen ___','Kasus?','an + Dat.','Ich nehme am Kurs teil.','An der Besprechung haben zehn Leute teilgenommen.','to take part in'],
+  ['fragen ___','Kasus?','nach + Dat.','Er fragt nach dem Weg.','Der Tourist fragt nach dem Bahnhof.','to ask for / about'],
+  ['gratulieren ___','Kasus?','zu + Dat.','Ich gratuliere dir zum Geburtstag.','Wir gratulieren euch zur Hochzeit!','to congratulate on'],
+ ]},
+ 'Feste Ausdrücke':{note:['Keine Regel – einfach als Block lernen.','No rule – learn them as chunks.'],cards:[
+  ['___ Fuß','nicht mit dem Auto','zu Fuß','Ich gehe zu Fuß zur Arbeit.','Bis zum Bahnhof sind es zehn Minuten zu Fuß.','on foot'],
+  ['___ Deutsch','Sprache','auf Deutsch','Wie sagt man das auf Deutsch?','Ich schreibe mein Tagebuch auf Deutsch.','in German'],
+  ['___ Beispiel','z. B.','zum Beispiel','Zum Beispiel: im Mai, am Montag.','Ich mag Obst, zum Beispiel Äpfel und Birnen.','for example'],
+  ['___ Glück','zum Glück!','zum Glück','Zum Glück war der Zug pünktlich.','Zum Glück hat es nicht geregnet.','luckily'],
+  ['___ Frühstück','Mahlzeit','zum Frühstück','Zum Frühstück esse ich Brot.','Was gibt es heute zum Abendessen?','for breakfast'],
+  ['___ ersten Mal','nie vorher','zum ersten Mal','Ich bin zum ersten Mal in Wien.','Zum ersten Mal habe ich einen Film auf Deutsch verstanden.','for the first time'],
+  ['meiner Meinung ___','Position?','meiner Meinung nach','Meiner Meinung nach ist das richtig.','Der Film ist meiner Meinung nach zu lang. (nach steht meistens hinten)','in my opinion'],
+  ['___ Geburtstag','Geschenk','zum Geburtstag','Was wünschst du dir zum Geburtstag?','Zum Geburtstag hat sie ein Fahrrad bekommen.','for your birthday'],
+ ]},
+};
+const flipped={}; Object.keys(decks).forEach(k=>flipped[k]=new Set());
+const total=Object.values(decks).reduce((s,d)=>s+d.cards.length,0);
+const tabs=$('#fctabs');
+Object.keys(decks).forEach(k=>{const b=document.createElement('button');b.className='chip';b.textContent=k;b.onclick=()=>showDeck(k);tabs.appendChild(b);});
+function fcCount(){const n=Object.values(flipped).reduce((s,x)=>s+x.size,0);$('#fccount').textContent=`${n} / ${total} umgedreht`;if(n===total)markDone(4);}
+function showDeck(k){
+  [...tabs.children].forEach(b=>b.classList.toggle('sel',b.textContent===k));
+  $('#fcnote').innerHTML=bi(decks[k].note[0],decks[k].note[1]);
+  const w=$('#cards'); w.innerHTML='';
+  decks[k].cards.forEach((c,i)=>{
+    const b=document.createElement('button'); b.className='fc'; b.setAttribute('aria-label',c[0]);
+    b.innerHTML=`<div class="in"><div class="face front"><div class="fq">${c[0].replace('___ ','___\u00a0')}</div><div class="fh">${c[1]}</div></div><div class="face back"><div class="fa">${c[2]}</div><div><div class="fx">${c[3]}</div><div class="fx">${c[4]}</div><div class="fe">${c[5]}</div></div></div></div>`;
+    b.onclick=()=>{b.classList.toggle('flip');flipped[k].add(i);fcCount();};
+    w.appendChild(b);
+  });
+  fcCount();
+}
+showDeck('Zeit');
+
+/* ================= STATION 6: final ================= */
+const pool=[
+ {q:'Im Sommer fahren wir ___ Italien.',fill:'[[nach|D]]',o:['nach','in','zu'],a:0,why:['Land ohne Artikel + Wohin → nach.','Country without an article + where to → nach.']},
+ {q:'Letztes Jahr waren wir ___ Malediven.',fill:'[[auf den|D]]',o:['auf den','auf die','in den'],a:0,why:['Inselgruppe → auf. Wo → Dativ Plural: auf den Malediven.','Island group → auf. Where → dative plural: auf den Malediven.']},
+ {q:'Kannst du mich ___ Bahnhof bringen?',fill:'[[zum|D]]',o:['zum','zur','nach'],a:0,why:['Ziel, zu dem man hingeht (nicht hinein) → zu + Dativ: zu dem = zum.','A place you go to (not into) → zu + dative: zu dem = zum.']},
+ {q:'Ich warte schon 20 Minuten ___ dich!',fill:'[[auf|A]]',o:['auf','an','zu'],a:0,why:['warten auf + Akkusativ.','warten takes auf + accusative.']},
+ {q:'Treffen wir uns ___ Freitag?',fill:'[[am|D]]',o:['am','im','um'],a:0,why:['Wochentage → am.','Days of the week → am.']},
+ {q:'Heute Abend bleibe ich ___ Hause.',fill:'[[zu|D]]',o:['zu','nach','in'],a:0,why:['Wo? → zu Hause. (Wohin? → nach Hause.)','Where? → zu Hause. (Where to? → nach Hause.)']},
+ {q:'Er kommt gerade ___ Arzt.',fill:'[[vom|D]]',o:['vom','aus dem','beim'],a:0,why:['Person/Arzt + Woher → von: von dem = vom.','Person/doctor + where from → von: von dem = vom.']},
+ {q:'Stell die Vase bitte ___ Fensterbank.',fill:'[[auf die|A]]',o:['auf die','auf der','an der'],a:0,why:['stellen = Bewegung zum Ziel → Akkusativ.','stellen = moving to a destination → accusative.']},
+ {q:'Denkst du noch ___ unseren Urlaub?',fill:'[[an|A]]',o:['an','auf','nach'],a:0,why:['denken an + Akkusativ.','denken takes an + accusative.']},
+ {q:'Wir machen ein Picknick ___ See.',fill:'[[am|D]]',o:['am','an den','im'],a:0,why:['Wasser → an. Wo → Dativ: am See.','Water → an. Where → dative: am See.']},
+ {q:'Sie ist gestern ___ Schweiz zurückgekommen.',fill:'[[aus der|D]]',o:['aus der','von der','aus die'],a:0,why:['Land mit Artikel + Woher → aus + Dativ.','Country with an article + where from → aus + dative.']},
+ {q:'Ich gehe heute Nachmittag ___ Lisa.',fill:'[[zu|D]]',o:['zu','bei','nach'],a:0,why:['Person + Wohin → zu. (bei Lisa = wo)','Person + where to → zu. (bei Lisa = where)']},
+ {q:'___ Mai habe ich Geburtstag.',fill:'[[Im|D]]',o:['Im','Am','Um'],a:0,why:['Monate → im.','Months → im.']},
+ {q:'Wir nehmen ___ Deutschkurs teil.',fill:'[[am|D]]',o:['am','an den','im'],a:0,why:['teilnehmen an + Dativ: an dem = am.','teilnehmen takes an + dative: an dem = am.']},
+ {q:'Ich gehe ___ Markt, ich brauche Tomaten.',fill:'[[auf den|A]]',o:['auf den','auf dem','nach'],a:0,why:['Markt = Platz → auf. Wohin → Akkusativ. (Auch richtig: zum Markt.)','A market is an open square → auf. Where to → accusative. (zum Markt is also correct.)']},
+ {q:'Wie heißt das ___ Deutsch?',fill:'[[auf|A]]',o:['auf','zu','an'],a:0,why:['Feste Form: auf Deutsch.','Fixed expression: auf Deutsch.']},
+ {q:'Er hängt die Jacke ___ Garderobe.',fill:'[[an die|A]]',o:['an die','an der','auf der'],a:0,why:['hängen + Objekt = Bewegung → Akkusativ.','hängen with an object = movement → accusative.']},
+ {q:'Die Kinder spielen gern ___ Wald.',fill:'[[im|D]]',o:['im','in den','zum'],a:0,why:['spielen = Aktivität an einem Ort, kein Ziel → Dativ.','Playing is an activity in a place, no destination → dative.']},
+ {q:'Wir verbringen den Urlaub ___ Bergen.',fill:'[[in den|D]]',o:['in den','in die','nach den'],a:0,why:['Wo → Dativ Plural: in den Bergen. (Wohin? in die Berge.)','Where → dative plural: in den Bergen. (Where to? in die Berge.)']},
+ {q:'Im Herbst fliegen die Vögel ___ Süden.',fill:'[[nach|D]]',o:['nach','in den','im'],a:0,why:['Himmelsrichtung + Wohin → nach, ohne Artikel.','Compass point + where to → nach, without an article.']},
+ {q:'Meine Freundin wohnt ___ Norden von Spanien.',fill:'[[im|D]]',o:['im','in','nach'],a:0,why:['Himmelsrichtung + Wo → im (in dem).','Compass point + where → im (in dem).']},
+ {q:'Leg das Handy bitte ___ Tisch.',fill:'[[auf den|A]]',o:['auf den','auf dem','am'],a:0,why:['legen = Ziel → Akkusativ.','legen = destination → accusative.']},
+ {q:'Mein Handy liegt ___ Tisch.',fill:'[[auf dem|D]]',o:['auf dem','auf den','aufs'],a:0,why:['liegen = Position → Dativ.','liegen = position → dative.']},
+ {q:'Wir fahren am Freitag ___ Niederlande.',fill:'[[in die|A]]',o:['in die','nach','in den'],a:0,why:['Land mit Artikel (Plural) + Wohin → in die.','Country with an article (plural) + where to → in die.']},
+ {q:'Ich habe zwei Jahre ___ Niederlanden gewohnt.',fill:'[[in den|D]]',o:['in den','in die','nach den'],a:0,why:['Wo → Dativ Plural: in den Niederlanden (mit -n).','Where → dative plural: in den Niederlanden (with -n).']},
+ {q:'Sie hat mich ___ Flughafen abgeholt.',fill:'[[vom|D]]',o:['vom','zum','aus dem'],a:0,why:['abholen von → von dem = vom.','abholen von → von dem = vom.']},
+ {q:'Kommst du mit ___ Schwimmbad?',fill:'[[ins|A]]',o:['ins','im','am'],a:0,why:['Gebäude + Wohin → in das = ins.','Building + where to → in das = ins.']},
+ {q:'Ich übernachte heute ___ meiner Schwester.',fill:'[[bei|D]]',o:['bei','zu','mit'],a:0,why:['Person + Wo → bei + Dativ.','Person + where → bei + dative.']},
+ {q:'Er hat sich ___ Sofa gesetzt.',fill:'[[aufs|A]]',o:['aufs','auf dem','im'],a:0,why:['sich setzen = Ziel → Akkusativ: auf das = aufs.','sich setzen = destination → accusative: auf das = aufs.']},
+ {q:'Wir waren gestern ___ Hochzeit von Anna und Tom.',fill:'[[auf der|D]]',o:['auf der','auf die','in der'],a:0,why:['Event + Wo → auf + Dativ. (Auch richtig: bei der Hochzeit.)','Event + where → auf + dative. (bei der Hochzeit is also correct.)']},
+ {q:'___ Abend gehen wir oft spazieren.',fill:'[[Am|D]]',o:['Am','Im','Um'],a:0,why:['Tageszeiten → am (aber: in der Nacht).','Times of day → am (but: in der Nacht).']},
+ {q:'___ Winter ist es hier sehr kalt.',fill:'[[Im|D]]',o:['Im','Am','In'],a:0,why:['Jahreszeiten → im.','Seasons → im.']},
+ {q:'Ich freue mich schon ___ die Ferien.',fill:'[[auf|A]]',o:['auf','an','über'],a:0,why:['sich freuen auf + Akkusativ = etwas kommt noch. (sich freuen über = es ist schon da.)','sich freuen auf + accusative = it’s still to come. (sich freuen über = it’s already here.)']},
+ {q:'Er fragt ___ dem Weg zum Bahnhof.',fill:'[[nach|D]]',o:['nach','an','zu'],a:0,why:['fragen nach + Dativ.','fragen takes nach + dative.']},
+ {q:'Wir gratulieren dir ___ Geburtstag!',fill:'[[zum|D]]',o:['zum','am','beim'],a:0,why:['gratulieren zu + Dativ: zu dem = zum.','gratulieren takes zu + dative: zu dem = zum.']},
+ {q:'Erinnerst du dich ___ unseren ersten Urlaub?',fill:'[[an|A]]',o:['an','auf','nach'],a:0,why:['sich erinnern an + Akkusativ.','sich erinnern takes an + accusative.']},
+ {q:'Ich gehe jeden Tag ___ Fuß zur Arbeit.',fill:'[[zu|D]]',o:['zu','mit','auf'],a:0,why:['Feste Form: zu Fuß.','Fixed expression: zu Fuß.']},
+ {q:'Mein Kollege kommt ___ Italien.',fill:'[[aus|D]]',o:['aus','von','nach'],a:0,why:['Herkunft, Land ohne Artikel → aus.','Origin, country without an article → aus.']},
+ {q:'Wir warten ___ Bushaltestelle.',fill:'[[an der|D]]',o:['an der','an die','in der'],a:0,why:['Wo → an + Dativ: an der Bushaltestelle.','Where → an + dative: an der Bushaltestelle.']},
+ {q:'Am Wochenende fahren wir ___ Land.',fill:'[[aufs|A]]',o:['aufs','ins','ans'],a:0,why:['Feste Form: aufs Land (wohin), auf dem Land (wo) = in the countryside.','Fixed form: aufs Land (where to), auf dem Land (where) = the countryside.']},
+];
+let finalStarted=false;
+function startFinal(){
+  finalStarted=true;
+  const qs=shuffle(pool).slice(0,12); let i=0, score=0; const wrong=[];
+  const box=$('#final');
+  const step=()=>{
+    box.innerHTML=`<div class="row" style="justify-content:space-between"><span class="counter">Frage ${i+1} / ${qs.length}</span><span class="counter">${score} richtig</span></div><div class="prog"><i style="width:${i/qs.length*100}%"></i></div>`;
+    const it=makeItem(qs[i],true,ok=>{
+      if(ok) score++; else wrong.push(qs[i]);
+      const n=document.createElement('div'); n.className='nextrow';
+      const b=document.createElement('button'); b.className='btn primary';
+      b.textContent = i<qs.length-1 ? 'Nächste Frage' : 'Ergebnis zeigen';
+      b.onclick=()=>{ i++; i<qs.length ? step() : end(); };
+      n.appendChild(b); box.appendChild(n); b.focus();
+    });
+    box.appendChild(it);
+  };
+  const end=()=>{
+    const msg = score===12 ? ['Perfekt. Zwölf von zwölf – du fährst jetzt ohne Karte.','Perfect. Twelve out of twelve – you can ride without a map now.']
+              : score>=9 ? ['Stark! Nur noch ein paar Umstiege.','Strong! Just a few more changes to make.']
+              : score>=6 ? ['Gute Fahrt – schau dir die Fehler unten an.','Good ride – have a look at the mistakes below.']
+              : ['Noch eine Runde? Station 2 und 3 helfen.','Another round? Stations 2 and 3 will help.'];
+    box.innerHTML=`<div class="result"><div class="score">${score}/12</div><p class="bigsent" style="font-size:1.5rem">${bi(msg[0],msg[1])}</p>
+      ${wrong.length?`<div class="review"><h3>${bi('Deine Fehler','Your mistakes')}</h3><ul>${wrong.map(w=>`<li>${renderQ(w,true)} <span class="hint">– ${w.why[0]}</span></li>`).join('')}</ul></div>`:''}
+      <div class="row" style="justify-content:center;margin-top:16px"><button class="btn primary" id="again">Nochmal fahren <span style="opacity:.8">(neue Fragen)</span></button></div></div>`;
+    $('#again').onclick=startFinal;
+    confetti(score>=9?140:70); markDone(5);
+  };
+  step();
+}
+
+/* init */
+applyBi();
+go(0); window.scrollTo(0,0);
+</script>
+</body>
+</html>

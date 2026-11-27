@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Perfekt: sein oder haben?</title>
+<style>
+:root{
+  --cream:#FFF6EC;
+  --paper:#FFFFFF;
+  --ink:#241A2E;
+  --ink-soft:#5C4E68;
+  --line:#EADFD4;
+  --magenta:#E0218A;
+  --plum:#6B2D5C;
+  --sein:#0E7C7B;
+  --sein-bg:#DCF2F1;
+  --haben:#D96A0B;
+  --haben-bg:#FDEBD8;
+  --good:#1B8A4B;
+  --good-bg:#DDF4E6;
+  --bad:#C62D42;
+  --bad-bg:#FCE4E7;
+  --r:18px;
+  --shadow:0 2px 0 rgba(36,26,46,.08), 0 14px 34px -18px rgba(36,26,46,.45);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;
+  background:var(--cream);
+  background-image:
+    radial-gradient(1100px 520px at 12% -12%, #FFE3F2 0%, transparent 60%),
+    radial-gradient(900px 480px at 92% 8%, #E2F5F4 0%, transparent 58%);
+  background-attachment:fixed;
+  color:var(--ink);
+  line-height:1.55;
+  padding:22px 16px 60px;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:720px;margin:0 auto}
+
+/* ---------- header ---------- */
+header{margin-bottom:20px}
+.eyebrow{
+  display:inline-block;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;
+  font-weight:800;color:var(--plum);background:#F7E4F0;
+  padding:5px 11px;border-radius:999px;margin-bottom:10px;
+}
+h1{
+  font-size:clamp(1.9rem,6.5vw,2.9rem);line-height:1.05;letter-spacing:-.02em;font-weight:800;
+}
+h1 .s{color:var(--sein)}
+h1 .h{color:var(--haben)}
+.sub{color:var(--ink-soft);font-size:.95rem;margin-top:8px;max-width:46ch}
+
+/* ---------- hud ---------- */
+.hud{
+  display:flex;align-items:center;gap:12px;margin:18px 0 14px;flex-wrap:wrap;
+}
+.bar{flex:1 1 180px;height:10px;border-radius:999px;background:#F0E4DA;overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.06)}
+.bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--magenta),var(--plum));transition:width .45s cubic-bezier(.4,1.3,.5,1)}
+.chip{
+  font-size:.8rem;font-weight:800;padding:5px 12px;border-radius:999px;
+  background:var(--paper);border:1.5px solid var(--line);white-space:nowrap;
+}
+.chip b{color:var(--magenta)}
+.chip.streak{border-color:#F3C94C;background:#FFF6DC}
+.chip.streak.hot{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.22) rotate(-3deg)}100%{transform:scale(1)}}
+
+/* ---------- card ---------- */
+.card{
+  background:var(--paper);border:1.5px solid var(--line);border-radius:var(--r);
+  padding:26px 22px 22px;box-shadow:var(--shadow);position:relative;overflow:hidden;
+}
+.card::before{
+  content:"";position:absolute;inset:0 0 auto 0;height:5px;
+  background:linear-gradient(90deg,var(--sein),var(--magenta),var(--haben));
+}
+.card.enter{animation:slide .38s cubic-bezier(.2,.9,.3,1)}
+@keyframes slide{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+.card.shake{animation:shake .38s}
+@keyframes shake{10%,90%{transform:translateX(-4px)}30%,70%{transform:translateX(7px)}50%{transform:translateX(-7px)}}
+
+.qmeta{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+.qnum{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--ink-soft)}
+.verbtag{
+  font-style:italic;font-weight:700;color:var(--plum);background:#F9EAF4;
+  padding:4px 12px;border-radius:999px;font-size:.88rem;
+}
+.sentence{
+  font-size:clamp(1.15rem,4.4vw,1.5rem);line-height:1.75;font-weight:500;letter-spacing:-.005em;
+}
+.blank{
+  display:inline-block;min-width:74px;text-align:center;font-weight:800;
+  border-bottom:3px solid var(--line);margin:0 3px;padding:0 6px;transition:all .25s;
+}
+.blank.aux.filled{border-bottom-color:currentColor}
+.blank.aux.is-sein{color:var(--sein)}
+.blank.aux.is-haben{color:var(--haben)}
+.blank.part.filled{border-bottom-color:var(--plum);color:var(--plum)}
+
+/* ---------- step 1 ---------- */
+.step{margin-top:22px}
+.steplabel{
+  font-size:.72rem;letter-spacing:.13em;text-transform:uppercase;font-weight:800;
+  color:var(--ink-soft);margin-bottom:10px;display:flex;align-items:center;gap:8px;
+}
+.steplabel i{
+  font-style:normal;width:19px;height:19px;border-radius:50%;background:var(--ink);color:#fff;
+  display:grid;place-items:center;font-size:.68rem;
+}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.choice{
+  font:inherit;cursor:pointer;border-radius:14px;padding:15px 10px;text-align:center;
+  border:2px solid var(--line);background:var(--paper);transition:transform .15s,box-shadow .15s,border-color .15s,background .15s;
+}
+.choice .form{display:block;font-size:1.45rem;font-weight:800;letter-spacing:-.01em}
+.choice .inf{display:block;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;opacity:.6;margin-top:2px}
+.choice[data-aux="sein"]{color:var(--sein)}
+.choice[data-aux="haben"]{color:var(--haben)}
+.choice:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 10px 20px -12px rgba(36,26,46,.55)}
+.choice[data-aux="sein"]:hover:not(:disabled){border-color:var(--sein);background:var(--sein-bg)}
+.choice[data-aux="haben"]:hover:not(:disabled){border-color:var(--haben);background:var(--haben-bg)}
+.choice:disabled{cursor:default;opacity:.4}
+.choice.picked{opacity:1}
+.choice.picked[data-aux="sein"]{border-color:var(--sein);background:var(--sein-bg)}
+.choice.picked[data-aux="haben"]{border-color:var(--haben);background:var(--haben-bg)}
+.choice.wrongpick{border-color:var(--bad);background:var(--bad-bg);color:var(--bad);opacity:1}
+
+/* ---------- step 2 ---------- */
+.inputrow{display:flex;gap:10px}
+.inputrow input{
+  flex:1;font:inherit;font-size:1.15rem;font-weight:700;color:var(--plum);
+  padding:13px 16px;border-radius:14px;border:2px solid var(--line);background:var(--paper);
+  transition:border-color .2s,box-shadow .2s;
+}
+.inputrow input::placeholder{font-weight:500;color:#BBAEC3}
+.inputrow input:focus{outline:none;border-color:var(--magenta);box-shadow:0 0 0 4px rgba(224,33,138,.13)}
+.inputrow input:disabled{opacity:.65}
+.btn{
+  font:inherit;font-weight:800;cursor:pointer;border:none;border-radius:14px;padding:13px 22px;
+  background:var(--ink);color:#fff;transition:transform .15s,opacity .15s;white-space:nowrap;
+}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(0)}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn.mag{background:var(--magenta)}
+
+/* ---------- feedback ---------- */
+.fb{margin-top:18px;border-radius:14px;padding:15px 17px;border-left:5px solid;animation:slide .3s}
+.fb.ok{background:var(--good-bg);border-color:var(--good)}
+.fb.no{background:var(--bad-bg);border-color:var(--bad)}
+.fb .head{font-weight:800;display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.fb.ok .head{color:var(--good)}
+.fb.no .head{color:var(--bad)}
+.fb .solution{font-weight:700;margin-bottom:7px}
+.fb .why{font-size:.92rem;color:var(--ink-soft);line-height:1.6}
+.fb .why b{color:var(--ink)}
+.nextrow{display:flex;justify-content:flex-end;margin-top:16px}
+
+/* ---------- results ---------- */
+.results{text-align:center;padding:34px 22px}
+.score{font-size:clamp(3rem,15vw,4.6rem);font-weight:800;line-height:1;letter-spacing:-.04em;color:var(--magenta)}
+.scorelabel{color:var(--ink-soft);font-weight:700;margin-top:4px}
+.verdict{font-size:1.15rem;font-weight:800;margin-top:18px}
+.missed{text-align:left;margin-top:22px;border-top:1.5px solid var(--line);padding-top:18px}
+.missed h3{font-size:.72rem;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:10px}
+.missed li{list-style:none;padding:9px 0;border-bottom:1px dashed var(--line);font-size:.95rem}
+.missed li:last-child{border:none}
+.missed .sol{font-weight:700}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+
+/* ---------- reference ---------- */
+details.ref{
+  margin-top:22px;background:var(--paper);border:1.5px solid var(--line);
+  border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);
+}
+details.ref summary{
+  cursor:pointer;list-style:none;padding:16px 20px;font-weight:800;
+  display:flex;justify-content:space-between;align-items:center;
+}
+details.ref summary::-webkit-details-marker{display:none}
+details.ref summary::after{content:"+";font-size:1.4rem;color:var(--magenta);transition:transform .25s}
+details.ref[open] summary::after{transform:rotate(45deg)}
+.refbody{padding:0 20px 20px;display:grid;gap:14px}
+.refcol{border-radius:14px;padding:15px 17px}
+.refcol.s{background:var(--sein-bg);border-left:5px solid var(--sein)}
+.refcol.h{background:var(--haben-bg);border-left:5px solid var(--haben)}
+.refcol.b{background:#F6F1FA;border-left:5px solid var(--plum)}
+.refcol h4{font-size:1rem;margin-bottom:8px}
+.refcol.s h4{color:var(--sein)}
+.refcol.h h4{color:var(--haben)}
+.refcol.b h4{color:var(--plum)}
+.refcol ul{margin-left:18px;font-size:.92rem;line-height:1.65}
+.refcol li{margin-bottom:5px}
+.refcol em{color:var(--plum);font-weight:600}
+@media(min-width:620px){.refbody{grid-template-columns:1fr 1fr}.refcol.b{grid-column:1/-1}}
+
+footer{text-align:center;margin-top:30px;font-size:.78rem;color:var(--ink-soft);letter-spacing:.04em}
+
+/* ---------- confetti ---------- */
+.spark{position:fixed;width:9px;height:9px;border-radius:2px;pointer-events:none;z-index:99}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <span class="eyebrow">Perfekt · Hilfsverben</span>
+  <h1><span class="s">sein</span> oder <span class="h">haben</span>?</h1>
+  <p class="sub">Wähle das richtige Hilfsverb und schreibe dann das Partizip II. 20 Sätze.</p>
+</header>
+
+<div class="hud">
+  <div class="bar"><i id="bar"></i></div>
+  <span class="chip" id="chipScore"><b>0</b> / 20</span>
+  <span class="chip streak" id="chipStreak">🔥 0</span>
+</div>
+
+<div id="stage"></div>
+
+<details class="ref">
+  <summary>Die Regel auf einen Blick</summary>
+  <div class="refbody">
+    <div class="refcol s">
+      <h4>Perfekt mit sein</h4>
+      <ul>
+        <li>nur Verben <b>ohne Akkusativ</b></li>
+        <li><b>Wechsel der Position</b> (A → B): <em>kommen, gehen, fahren, springen, reisen, laufen, fallen …</em></li>
+        <li><b>Wechsel der Situation</b> (A → B): <em>aufwachen, einschlafen, wachsen, sterben, werden, zerbrechen …</em></li>
+        <li><b>Ereignisverben</b>: <em>passieren, geschehen, gelingen, scheitern …</em></li>
+        <li>⚠️ <em>sein</em> und <em>bleiben</em></li>
+      </ul>
+    </div>
+    <div class="refcol h">
+      <h4>Perfekt mit haben</h4>
+      <ul>
+        <li>Die <b>meisten</b> Verben bilden das Perfekt mit <em>haben</em>.</li>
+        <li><b>Reflexive Verben</b> bilden das Perfekt <b>immer</b> mit <em>haben</em> — auch wenn sie Bewegung ausdrücken.</li>
+      </ul>
+    </div>
+    <div class="refcol b">
+      <h4>Manchmal sein, manchmal haben</h4>
+      <ul>
+        <li><em>Das Glas ist zerbrochen.</em> → <em>Ich habe das Glas zerbrochen.</em></li>
+        <li><em>Ich bin nach Hause gefahren.</em> → <em>Ich habe das Auto in die Garage gefahren.</em></li>
+        <li>Mit <b>Akkusativobjekt</b> → immer <em>haben</em>.</li>
+        <li><b>Aber:</b> <em>Ich bin Auto gefahren.</em> (<em>Auto</em> ist kein Akkusativobjekt, sondern ein Verbgefährte.)</li>
+      </ul>
+    </div>
+  </div>
+</details>
+
+<footer>Class of Coffee – with AI assistance</footer>
+</div>
+
+<script>
+const ITEMS = [
+ {pre:"Er", mid:"nach Berlin", verb:"fahren", aux:"sein", form:"ist", alt:"hat", part:"gefahren",
+  why:"<b>Positionswechsel</b> von A nach B und <b>kein Akkusativobjekt</b> → <em>sein</em>."},
+ {pre:"Sie", mid:"das Kind in die Kita", verb:"fahren", aux:"haben", form:"hat", alt:"ist", part:"gefahren",
+  why:"<b>das Kind</b> ist ein Akkusativobjekt. Sobald <em>fahren</em> ein Objekt hat → <em>haben</em>."},
+ {pre:"Ich", mid:"gestern acht Stunden", verb:"schlafen", aux:"haben", form:"habe", alt:"bin", part:"geschlafen",
+  why:"Kein Wechsel der Position oder der Situation — <em>schlafen</em> nimmt immer <em>haben</em>. <b>acht Stunden</b> ist eine Zeitangabe, kein Objekt."},
+ {pre:"Das Baby", mid:"sofort", verb:"einschlafen", aux:"sein", form:"ist", alt:"hat", part:"eingeschlafen",
+  why:"<b>Situationswechsel</b>: wach → schlafend. Zustandsänderung → <em>sein</em>."},
+ {pre:"Am Samstag", mid:"wir bis zehn Uhr", verb:"ausschlafen", aux:"haben", form:"haben", alt:"sind", part:"ausgeschlafen",
+  why:"<em>ausschlafen</em> beschreibt eine <b>Dauer</b>, keine Zustandsänderung → <em>haben</em>. Vergleiche <em>einschlafen</em> (Nr. 4)."},
+ {pre:"Er", mid:"sich beim Wandern", verb:"sich verlaufen", aux:"haben", form:"hat", alt:"ist", part:"verlaufen",
+  why:"<b>Reflexive Verben immer mit haben</b> — auch wenn es ums Gehen geht."},
+ {pre:"Wir", mid:"jeden Morgen fünf Kilometer", verb:"laufen", aux:"sein", form:"sind", alt:"haben", part:"gelaufen",
+  why:"<em>laufen</em> ist ein Bewegungsverb → <em>sein</em>. <b>fünf Kilometer</b> ist eine Maßangabe, kein Akkusativobjekt."},
+ {pre:"Sie", mid:"den Ball gegen die Tür", verb:"treten", aux:"haben", form:"hat", alt:"ist", part:"getreten",
+  why:"<b>den Ball</b> ist ein Akkusativobjekt → <em>haben</em>."},
+ {pre:"Der Fußballer", mid:"auf das Spielfeld", verb:"treten", aux:"sein", form:"ist", alt:"hat", part:"getreten",
+  why:"Hier <b>Positionswechsel</b> und kein Objekt → <em>sein</em>. Gleiches Partizip, anderes Hilfsverb als Nr. 8."},
+ {pre:"Ich", mid:"gestern in eine neue Wohnung", verb:"umziehen", aux:"sein", form:"bin", alt:"habe", part:"umgezogen",
+  why:"Umziehen im Sinne von <b>Wohnungswechsel</b> = Positionswechsel → <em>sein</em>."},
+ {pre:"Sie", mid:"sich schnell", verb:"sich umziehen", aux:"haben", form:"hat", alt:"ist", part:"umgezogen",
+  why:"<b>Reflexiv</b> → <em>haben</em>. Gleiches Partizip wie Nr. 10, anderes Hilfsverb."},
+ {pre:"Wir", mid:"uns in der Stadt", verb:"sich verfahren", aux:"haben", form:"haben", alt:"sind", part:"verfahren",
+  why:"<b>Reflexiv</b> → <em>haben</em>, obwohl es ums Autofahren geht."},
+ {pre:"Mein Vater", mid:"das Auto vorsichtig in die Garage", verb:"fahren", aux:"haben", form:"hat", alt:"ist", part:"gefahren",
+  why:"<b>das Auto</b> ist ein Akkusativobjekt → <em>haben</em>. Aber: <em>Ich bin Auto gefahren</em> (Verbgefährte, kein Objekt)."},
+ {pre:"Die Kinder", mid:"im Garten", verb:"laufen", aux:"sein", form:"sind", alt:"haben", part:"gelaufen",
+  why:"<em>laufen</em> nimmt <em>sein</em> als Bewegungsverb — auch ohne Ziel."},
+ {pre:"Er", mid:"das ganze Wochenende", verb:"ausschlafen", aux:"haben", form:"hat", alt:"ist", part:"ausgeschlafen",
+  why:"Dauer, keine Zustandsänderung → <em>haben</em>."},
+ {pre:"Ich", mid:"das Kind zur Schule", verb:"fahren", aux:"haben", form:"habe", alt:"bin", part:"gefahren",
+  why:"<b>das Kind</b> ist ein Akkusativobjekt → <em>haben</em>."},
+ {pre:"Sie", mid:"schon um neun Uhr", verb:"einschlafen", aux:"sein", form:"ist", alt:"hat", part:"eingeschlafen",
+  why:"Zustandsänderung wach → schlafend → <em>sein</em>."},
+ {pre:"Wir", mid:"gestern Nacht schlecht", verb:"schlafen", aux:"haben", form:"haben", alt:"sind", part:"geschlafen",
+  why:"<em>schlafen</em> — immer <em>haben</em>."},
+ {pre:"Die Schauspielerin", mid:"auf die Bühne", verb:"treten", aux:"sein", form:"ist", alt:"hat", part:"getreten",
+  why:"<b>Positionswechsel</b> auf die Bühne, kein Objekt → <em>sein</em>."},
+ {pre:"Er", mid:"im letzten Monat nach München", verb:"umziehen", aux:"sein", form:"ist", alt:"hat", part:"umgezogen",
+  why:"Wohnortwechsel = <b>Positionswechsel</b> → <em>sein</em>."}
+];
+
+const stage = document.getElementById('stage');
+const bar = document.getElementById('bar');
+const chipScore = document.getElementById('chipScore');
+const chipStreak = document.getElementById('chipStreak');
+
+let i = 0, score = 0, streak = 0, best = 0, wrong = [], errThisItem = false;
+
+const norm = s => s.toLowerCase().trim().replace(/\s+/g,' ').replace(/[.,!?;]/g,'');
+
+function hud(){
+  bar.style.width = (i / ITEMS.length * 100) + '%';
+  chipScore.innerHTML = '<b>' + score + '</b> / ' + ITEMS.length;
+  chipStreak.textContent = '🔥 ' + streak;
+  chipStreak.classList.toggle('hot', streak > 0 && streak % 3 === 0);
+}
+
+function sparkle(){
+  const colors = ['#E0218A','#0E7C7B','#D96A0B','#6B2D5C','#F3C94C'];
+  for(let n=0;n<16;n++){
+    const s = document.createElement('div');
+    s.className='spark';
+    s.style.background = colors[n % colors.length];
+    s.style.left = (45 + Math.random()*10) + 'vw';
+    s.style.top  = '38vh';
+    document.body.appendChild(s);
+    const dx = (Math.random()-.5)*440, dy = -120 - Math.random()*260;
+    s.animate(
+      [{transform:'translate(0,0) rotate(0)',opacity:1},
+       {transform:`translate(${dx}px,${dy + 460}px) rotate(${Math.random()*720}deg)`,opacity:0}],
+      {duration: 950 + Math.random()*550, easing:'cubic-bezier(.2,.7,.4,1)'}
+    ).onfinish = () => s.remove();
+  }
+}
+
+function render(){
+  if(i >= ITEMS.length) return results();
+  const it = ITEMS[i];
+  errThisItem = false;
+  const left  = it.aux === 'sein' ? {f:it.form, a:'sein'}  : {f:it.alt,  a:'sein'};
+  const right = it.aux === 'haben'? {f:it.form, a:'haben'} : {f:it.alt,  a:'haben'};
+
+  stage.innerHTML = `
+    <div class="card enter" id="card">
+      <div class="qmeta">
+        <span class="qnum">Satz ${i+1} von ${ITEMS.length}</span>
+        <span class="verbtag">${it.verb}</span>
+      </div>
+      <p class="sentence">
+        ${it.pre}
+        <span class="blank aux" id="bAux">&nbsp;&nbsp;&nbsp;&nbsp;</span>
+        ${it.mid}
+        <span class="blank part" id="bPart">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>.
+      </p>
+
+      <div class="step" id="step1">
+        <div class="steplabel"><i>1</i> Hilfsverb wählen</div>
+        <div class="choices">
+          <button class="choice" data-aux="sein"  data-form="${left.f}">
+            <span class="form">${left.f}</span><span class="inf">sein</span></button>
+          <button class="choice" data-aux="haben" data-form="${right.f}">
+            <span class="form">${right.f}</span><span class="inf">haben</span></button>
+        </div>
+      </div>
+
+      <div class="step" id="step2" style="display:none">
+        <div class="steplabel"><i>2</i> Partizip II schreiben</div>
+        <div class="inputrow">
+          <input id="inp" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
+                 placeholder="Partizip II von „${it.verb}“ …">
+          <button class="btn mag" id="check">Prüfen</button>
+        </div>
+      </div>
+
+      <div id="fb"></div>
+    </div>`;
+
+  document.querySelectorAll('.choice').forEach(b => b.onclick = () => pickAux(b, it));
+  hud();
+}
+
+function pickAux(btn, it){
+  const ok = btn.dataset.aux === it.aux;
+  if(!ok){
+    errThisItem = true;
+    streak = 0; hud();
+    btn.classList.add('wrongpick');
+    btn.disabled = true;
+    document.getElementById('card').classList.add('shake');
+    setTimeout(()=>document.getElementById('card').classList.remove('shake'),400);
+    return;
+  }
+  document.querySelectorAll('.choice').forEach(b => { b.disabled = true; });
+  btn.classList.add('picked'); btn.classList.remove('wrongpick');
+  const bAux = document.getElementById('bAux');
+  bAux.textContent = btn.dataset.form;
+  bAux.classList.add('filled', it.aux === 'sein' ? 'is-sein' : 'is-haben');
+  const s2 = document.getElementById('step2');
+  s2.style.display = 'block';
+  const inp = document.getElementById('inp');
+  inp.focus();
+  inp.onkeydown = e => { if(e.key === 'Enter') checkPart(it); };
+  document.getElementById('check').onclick = () => checkPart(it);
+}
+
+function checkPart(it){
+  const inp = document.getElementById('inp');
+  const val = inp.value;
+  if(!norm(val)) { inp.focus(); return; }
+  const ok = norm(val) === norm(it.part);
+  if(!ok) errThisItem = true;
+
+  inp.disabled = true;
+  document.getElementById('check').disabled = true;
+  const bPart = document.getElementById('bPart');
+  bPart.textContent = it.part;
+  bPart.classList.add('filled');
+
+  const clean = !errThisItem;
+  if(clean){ score++; streak++; best = Math.max(best, streak); }
+  else { streak = 0; wrong.push({n:i+1, sol:`${it.pre} ${it.form} ${it.mid} ${it.part}.`, why:it.why}); }
+  hud();
+
+  const fb = document.getElementById('fb');
+  fb.innerHTML = `
+    <div class="fb ${clean ? 'ok' : 'no'}">
+      <div class="head">${clean ? '✓ Richtig!' : '✗ Fast …'}</div>
+      <div class="solution">${it.pre} <strong>${it.form}</strong> ${it.mid} <strong>${it.part}</strong>.</div>
+      <div class="why">${it.why}</div>
+    </div>
+    <div class="nextrow">
+      <button class="btn" id="next">${i === ITEMS.length-1 ? 'Ergebnis ansehen' : 'Weiter →'}</button>
+    </div>`;
+
+  if(clean && streak > 0 && streak % 5 === 0) sparkle();
+
+  const nb = document.getElementById('next');
+  nb.focus();
+  nb.onclick = () => { i++; render(); };
+}
+
+function results(){
+  bar.style.width = '100%';
+  const pct = Math.round(score / ITEMS.length * 100);
+  let verdict = 'Weiter üben — die Regel sitzt bald. 💪';
+  if(pct === 100) verdict = 'Perfekt. Wortwörtlich. 🏆';
+  else if(pct >= 85) verdict = 'Stark! Nur ein paar Feinheiten. ✨';
+  else if(pct >= 60) verdict = 'Guter Stand — schau dir die Regel nochmal an. 📖';
+
+  stage.innerHTML = `
+    <div class="card enter results">
+      <div class="score">${pct}%</div>
+      <div class="scorelabel">${score} von ${ITEMS.length} auf Anhieb richtig · längste Serie: ${best}</div>
+      <div class="verdict">${verdict}</div>
+      ${wrong.length ? `
+        <div class="missed">
+          <h3>Nochmal anschauen</h3>
+          <ul>${wrong.map(w => `<li><span class="sol">${w.n}. ${w.sol}</span><br><span style="color:var(--ink-soft);font-size:.9rem">${w.why}</span></li>`).join('')}</ul>
+        </div>` : ''}
+      <div class="actions">
+        ${wrong.length ? '<button class="btn mag" id="again">Nur die Fehler üben</button>' : ''}
+        <button class="btn ghost" id="restart">Von vorn</button>
+      </div>
+    </div>`;
+
+  if(pct >= 85) { sparkle(); setTimeout(sparkle, 320); }
+
+  const r = document.getElementById('restart');
+  r.onclick = () => { i = 0; score = 0; streak = 0; best = 0; wrong = []; render(); };
+  const a = document.getElementById('again');
+  if(a) a.onclick = () => {
+    const nums = wrong.map(w => w.n - 1);
+    const subset = nums.map(n => ITEMS[n]);
+    ITEMS.length = 0; subset.forEach(s => ITEMS.push(s));
+    i = 0; score = 0; streak = 0; best = 0; wrong = [];
+    render();
+  };
+}
+
+render();
+</script>
+</body>
+</html>

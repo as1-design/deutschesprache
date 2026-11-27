@@ -1,0 +1,1364 @@
+<!doctype html>
+<!--
+  Name:     Netzwerk neu B1.1 · Lernwortschatz Kapitel 1–3
+  Purpose:  Personal study tool for the vocabulary lists of Netzwerk neu B1.1,
+            Kapitel 1 (Urlaub), 2 (Geräte, Werbung, Geld) and 3 (Arbeitswelt).
+            Interface in German, meanings in English.
+            Nine activities, progress per word, "weak words" review.
+  Version:  1.3 · 2026-11-14 (Kapitel 3, German interface, sunlit garden design, sound effects)
+  File:     b1-netzwerk-lernwortschatz.html
+  Edit:     All words, meanings, sentences and interface texts (CONTENT.ui) are in the CONTENT section at the
+            top of the script, one line per word (the format is explained there).
+            To add Kapitel 4, add a new chapter with its batches; nothing else
+            needs editing. Colours and fonts are the variables at the top of <style>.
+  Saving:   Progress is kept in this browser only (localStorage key in CONTENT.saveKey).
+  Credit:   Class of Coffee – with AI assistance
+-->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF9EA">
+<title>Netzwerk neu B1.1 · Lernwortschatz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ================= tokens ================= */
+:root{
+  /* sky and garden */
+  --sky1:#FFF9EA; --sky2:#FCEFD0; --sky3:#F2E8CC;
+  --sun:#FFD46B; --sun-soft:#FFE9A8;
+  --paper:rgba(255,252,243,.92); --paper-solid:#FFFCF3;
+  --ink:#2E2A22; --soft:#665B48; --line:#E7DABD;
+  --leaf:#3F7A4B; --leaf-mid:#5E9A55; --leaf-pale:#9CC27F; --soil:#B8946A;
+  /* one flower per Kapitel: fill colour, text colour, tint */
+  --k1:#E0901A; --k1-ink:#8A5210; --k1-tint:#FCEBC6;   /* Kapitel 1 · Sonnenblume */
+  --k2:#3C62B5; --k2-ink:#2B4C93; --k2-tint:#E3EAF8;   /* Kapitel 2 · Kornblume */
+  --k3:#C9432D; --k3-ink:#A1311E; --k3-tint:#F9E2DA;   /* Kapitel 3 · Mohn */
+  --ch:var(--leaf-mid); --ch-ink:var(--leaf); --ch-tint:#E5F0DD;
+  /* feedback */
+  --ok:#2F7A44; --ok-bg:#E3F2DE; --no:#A63A28; --no-bg:#FBE3DC; --near:#9A6A0C; --near-bg:#FFF2D2; --mark:#FFE08A;
+  /* type */
+  --display:'Fraunces',Georgia,'Times New Roman',serif;
+  --body:'Atkinson Hyperlegible',Verdana,sans-serif;
+  /* 8pt spacing, radii, depth */
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px;
+  --r-s:12px; --r-m:20px; --r-l:28px; --r-pill:999px;
+  --shadow:0 1px 1px rgba(110,78,20,.06),0 10px 26px -10px rgba(130,90,20,.28);
+  --shadow-lift:0 2px 2px rgba(110,78,20,.07),0 18px 34px -12px rgba(130,90,20,.36);
+  --spring:cubic-bezier(.34,1.56,.64,1); --ease:cubic-bezier(.25,.46,.45,.94);
+}
+[data-ch="k1"]{--ch:var(--k1);--ch-ink:var(--k1-ink);--ch-tint:var(--k1-tint)}
+[data-ch="k2"]{--ch:var(--k2);--ch-ink:var(--k2-ink);--ch-tint:var(--k2-tint)}
+[data-ch="k3"]{--ch:var(--k3);--ch-ink:var(--k3-ink);--ch-tint:var(--k3-tint)}
+
+/* ================= base ================= */
+*{box-sizing:border-box}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--sky1);color:var(--ink);font:400 1rem/1.55 var(--body);min-height:100vh;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:inherit;min-height:44px;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--ch-ink);outline-offset:3px}
+button:disabled{cursor:default;opacity:.5}
+.wrap{max-width:920px;margin:0 auto;padding:clamp(18px,4vw,40px) clamp(16px,4vw,32px) var(--s7)}
+.screen{display:none}.screen.active{display:block}
+h1,h2,h3{font-family:var(--display);line-height:1.1;margin:0;font-weight:700}
+h2{font-size:clamp(1.25rem,1.1rem + .6vw,1.6rem);margin:var(--s7) 0 var(--s4);display:flex;align-items:center;gap:var(--s3)}
+h2 .num{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--sun);font-size:1.05rem;box-shadow:0 0 0 6px rgba(255,212,107,.3)}
+.muted{color:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.45em;padding:.55em 1.15em;border-radius:var(--r-pill);
+  font-weight:700;background:var(--paper-solid);border:1.5px solid var(--line);box-shadow:0 1px 0 rgba(110,78,20,.08);
+  transition:transform .18s var(--spring),border-color .15s,background .15s,box-shadow .18s}
+.btn:hover:not(:disabled){border-color:var(--ch);transform:translateY(-1px)}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn.primary{background:var(--ch-ink);border-color:var(--ch-ink);color:#fff;box-shadow:0 8px 18px -8px var(--ch-ink)}
+.btn.small{min-height:40px;padding:.35em 1em;font-size:.94rem}
+.btn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--sky1)}
+.btn.sound[aria-pressed]{background:var(--paper-solid);color:var(--ink);border-color:var(--line)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--ch);display:inline-block}
+
+/* ================= garden background ================= */
+.garden{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1;
+  background:linear-gradient(172deg,var(--sky1) 0%,var(--sky2) 58%,var(--sky3) 100%)}
+.garden .rays{position:absolute;right:-420px;top:-420px;width:1000px;height:1000px;border-radius:50%;
+  background:repeating-conic-gradient(from 0deg,rgba(255,224,130,.28) 0 5deg,rgba(255,224,130,0) 5deg 16deg);
+  -webkit-mask:radial-gradient(circle,#000 18%,transparent 66%);mask:radial-gradient(circle,#000 18%,transparent 66%);
+  animation:spin 180s linear infinite}
+.garden .sun{position:absolute;right:-110px;top:-110px;width:400px;height:400px;border-radius:50%;
+  background:radial-gradient(circle,#FFF4C8 0,var(--sun-soft) 22%,rgba(255,212,107,.55) 42%,rgba(255,212,107,0) 70%);
+  animation:breathe 8s ease-in-out infinite}
+.garden .dapple{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,248,214,.95),rgba(255,248,214,0) 68%);
+  animation:drift var(--d,22s) ease-in-out infinite alternate}
+.garden .branch{position:absolute;transform-origin:var(--o,0 100%);animation:sway var(--d,9s) ease-in-out infinite alternate}
+.garden .b1{left:-30px;bottom:-24px;width:min(300px,52vw);--o:0% 100%}
+.garden .b2{right:-40px;bottom:-30px;width:min(250px,44vw);--o:100% 100%;--d:11s}
+.garden .b3{left:-50px;top:18vh;width:min(190px,34vw);--o:0% 50%;--d:13s;opacity:.55}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes breathe{50%{transform:scale(1.06);opacity:.92}}
+@keyframes drift{to{transform:translate(var(--x,40px),var(--y,30px)) scale(1.15)}}
+@keyframes sway{from{transform:rotate(-1.6deg)}to{transform:rotate(1.8deg)}}
+
+/* ================= home ================= */
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:var(--s5)}
+.kicker{font:700 .82rem/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--leaf);margin:0 0 var(--s2)}
+h1{font-size:clamp(2.3rem,1.6rem + 3.4vw,4rem);font-weight:800;letter-spacing:-.02em;font-variation-settings:"opsz" 144}
+.sub{color:var(--soft);margin:var(--s2) 0 0;font-size:1.05rem}
+.total{position:relative;display:grid;place-items:center;text-align:center;width:132px;height:132px;border-radius:50%;
+  background:radial-gradient(circle at 40% 35%,#FFF6D2,var(--sun) 70%);box-shadow:0 0 0 10px rgba(255,212,107,.25),0 0 0 22px rgba(255,212,107,.12),var(--shadow);
+  font-family:var(--display);font-weight:800;font-size:1.65rem;line-height:1;padding:var(--s3)}
+.total small{display:block;font:700 .78rem/1.25 var(--body);color:var(--ink);margin-top:var(--s1)}
+details.route{margin-top:var(--s6);background:var(--paper);border:1px solid var(--line);border-radius:var(--r-m);padding:0 var(--s4);box-shadow:var(--shadow);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+details.route summary{cursor:pointer;font-weight:700;min-height:48px;display:flex;align-items:center;gap:var(--s2)}
+details.route summary::before{content:"☀︎";color:#C98A0C;font-size:1.2rem}
+details.route ol{margin:0 0 var(--s4);padding-left:1.4rem}
+details.route li{margin:var(--s2) 0}
+.chapter{margin-top:var(--s5)}
+.chapter h3{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap;font-size:1.3rem;color:var(--ch-ink)}
+.chapter h3 svg{width:34px;height:34px;flex:none}
+.chapter h3 span{font-family:var(--body);font-weight:400;font-size:.95rem;color:var(--soft)}
+.batches{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:var(--s3);margin-top:var(--s3)}
+.batch{position:relative;text-align:left;padding:var(--s3) var(--s3) var(--s3) var(--s2);border-radius:var(--r-m);background:var(--paper);
+  border:1.5px solid var(--line);display:grid;grid-template-columns:52px 1fr;gap:var(--s2);align-items:end;width:100%;
+  box-shadow:0 1px 0 rgba(110,78,20,.06);transition:transform .2s var(--spring),box-shadow .2s,border-color .15s,background .15s}
+.batch:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.batch .plant{width:52px;height:64px;display:block}
+.batch .txt{display:block;min-width:0}
+.batch b{display:block;font-weight:700;line-height:1.25;padding-right:26px;overflow-wrap:anywhere;hyphens:auto}
+.batch small{display:block;color:var(--soft);font-size:.86rem;margin-top:2px}
+.batch .tick{position:absolute;top:10px;right:10px;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);background:var(--paper-solid);
+  display:grid;place-items:center;font-size:.8rem;font-weight:700;color:#fff}
+.batch[aria-pressed="true"]{background:linear-gradient(160deg,var(--paper-solid),var(--ch-tint));border-color:var(--ch)}
+.batch[aria-pressed="true"] .tick{background:var(--ch-ink);border-color:var(--ch-ink)}
+.batch[aria-pressed="true"] .tick::after{content:"✓"}
+.bar{display:block;height:6px;border-radius:6px;background:rgba(184,148,106,.25);overflow:hidden;margin-top:var(--s2)}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--leaf-pale),var(--ch));border-radius:6px;transition:width .6s var(--ease)}
+.quick{margin-top:var(--s5)}
+.quick .btn .dot{margin-right:2px}
+.pool{margin:var(--s4) 0 0;font-weight:700;color:var(--leaf)}
+.settings{display:flex;flex-wrap:wrap;gap:var(--s4) var(--s6);margin-bottom:var(--s5)}
+.seg{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center}
+.seg>span{font-weight:700;margin-right:var(--s1)}
+.acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:var(--s3)}
+.act{position:relative;text-align:left;padding:var(--s4) var(--s4) var(--s4) 76px;border-radius:var(--r-m);background:var(--paper);border:1.5px solid var(--line);
+  box-shadow:var(--shadow);display:flex;flex-direction:column;gap:2px;min-height:112px;
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:transform .2s var(--spring),box-shadow .2s,border-color .15s}
+.act:hover:not(:disabled){transform:translateY(-3px) rotate(-.4deg);box-shadow:var(--shadow-lift);border-color:var(--leaf-pale)}
+.act:nth-child(even):hover:not(:disabled){transform:translateY(-3px) rotate(.4deg)}
+.act .ico{position:absolute;left:var(--s4);top:var(--s4);width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:1.5rem;
+  background:radial-gradient(circle at 35% 30%,#FFF7D8,var(--bg,#FFE2A0));box-shadow:inset 0 -2px 0 rgba(110,78,20,.12)}
+.act b{font-family:var(--display);font-size:1.2rem;font-weight:700}
+.act span.d{color:var(--soft);font-size:.94rem;line-height:1.4}
+.act em{font-style:normal;font-size:.84rem;color:var(--leaf);font-weight:700;margin-top:auto;padding-top:var(--s1)}
+.foot{margin-top:var(--s7);padding-top:var(--s4);border-top:1.5px dashed var(--line);color:var(--soft);font-size:.9rem;display:flex;flex-wrap:wrap;gap:var(--s2) var(--s4);justify-content:space-between;align-items:center}
+.intro .reveal{animation:rise .7s var(--ease) both;animation-delay:calc(min(var(--i,0),16) * 35ms)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+
+/* ================= play ================= */
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s4);justify-content:space-between}
+.top .title{font-family:var(--display);font-weight:700;font-size:1.3rem}
+.progress{position:relative;height:10px;border-radius:10px;background:rgba(184,148,106,.25);margin:var(--s4) 0 var(--s5)}
+.progress i{position:relative;display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,var(--leaf-pale),var(--leaf-mid));transition:width .4s var(--ease)}
+.progress i::after{content:"";position:absolute;right:-9px;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;
+  background:radial-gradient(circle,#5B3E1C 0 30%,var(--ch) 32%);box-shadow:0 0 0 3px var(--paper-solid)}
+.card{position:relative;background:var(--paper);border-radius:var(--r-l);box-shadow:var(--shadow-lift);border:1px solid var(--line);
+  padding:clamp(1.2rem,3.5vw,2.2rem);min-height:260px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);overflow:hidden}
+.card::before{content:"";position:absolute;inset:0 0 auto 0;height:7px;background:linear-gradient(90deg,var(--ch),var(--sun))}
+.card .bloom{position:absolute;right:-18px;top:-18px;width:110px;height:110px;opacity:.16;pointer-events:none}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:.84rem;font-weight:700;color:var(--ch-ink);background:var(--ch-tint);border-radius:var(--r-pill);padding:.2rem .75rem}
+.prompt{font-family:var(--display);font-weight:700;font-size:clamp(1.8rem,1.3rem + 2.4vw,2.9rem);line-height:1.12;margin:var(--s4) 0 var(--s2);overflow-wrap:anywhere;letter-spacing:-.01em}
+.prompt.en{font-family:var(--body);font-weight:700;font-size:clamp(1.4rem,1.15rem + 1.4vw,2rem);letter-spacing:0}
+.meta{color:var(--soft);margin:var(--s1) 0}
+.sentence{font-family:var(--display);font-weight:400;font-size:clamp(1.25rem,1.05rem + 1vw,1.7rem);line-height:1.45;margin:var(--s4) 0 var(--s2)}
+mark{background:linear-gradient(transparent 12%,var(--mark) 12% 88%,transparent 88%);color:inherit;padding:0 .18em;border-radius:3px;font-weight:700}
+.gapbox{display:inline-block;min-width:5.5em;border-bottom:3px solid var(--ch);text-align:center;color:var(--ch-ink);font-weight:700}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:var(--s3);margin-top:var(--s5)}
+.opt{position:relative;text-align:left;padding:var(--s3) var(--s4);border-radius:var(--r-m);border:1.5px solid var(--line);background:var(--paper-solid);font-size:1.05rem;
+  display:flex;gap:var(--s3);align-items:baseline;transition:transform .18s var(--spring),border-color .15s,background .15s}
+.opt kbd{font:700 .78rem var(--body);color:var(--soft);border:1px solid var(--line);border-radius:6px;padding:0 .4rem;background:var(--sky1)}
+.opt:hover:not(:disabled){border-color:var(--ch);transform:translateY(-1px)}
+.opt.right{background:var(--ok-bg);border-color:var(--ok)}
+.opt.wrong{background:var(--no-bg);border-color:var(--no)}
+.opt.right::after{content:"✓";margin-left:auto;color:var(--ok);font-weight:700}
+.opt.wrong::after{content:"✗";margin-left:auto;color:var(--no);font-weight:700}
+.opt:disabled{opacity:1}
+.big3{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s3);margin-top:var(--s5)}
+.big3 .opt{justify-content:center;font-family:var(--display);font-weight:700;font-size:1.5rem;min-height:68px}
+.big2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:var(--s3);margin-top:var(--s5)}
+.big2 .opt{justify-content:center;font-weight:700;min-height:58px}
+form.answer{margin-top:var(--s5);display:flex;flex-wrap:wrap;gap:var(--s2)}
+form.answer label{flex:1 1 100%;font-weight:700;font-size:.94rem}
+input.ans{flex:1 1 220px;min-width:0;font:400 16px var(--body);font-size:max(16px,1.15rem);padding:.7rem .95rem;border-radius:var(--r-s);
+  border:1.5px solid var(--line);background:#fff;color:var(--ink);min-height:50px}
+input.ans:focus{border-color:var(--ch);outline:none;box-shadow:0 0 0 4px var(--ch-tint)}
+.pre{display:flex;align-items:center;font-weight:700;color:var(--soft)}
+.keys{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s3)}
+.keys button{min-width:44px;min-height:44px;border-radius:var(--r-s);border:1.5px solid var(--line);background:var(--paper-solid);font-weight:700;font-size:1.05rem}
+.fb{margin-top:var(--s4);border-radius:var(--r-m);padding:var(--s4);border:1.5px solid;animation:pop .35s var(--spring)}
+.fb.ok{background:var(--ok-bg);border-color:var(--ok)}
+.fb.no{background:var(--no-bg);border-color:var(--no)}
+.fb.near{background:var(--near-bg);border-color:var(--near)}
+.fb strong{display:block;font-size:1.08rem}
+.fb p{margin:var(--s1) 0 0}
+.fb .ex{font-family:var(--display);font-style:italic}
+@keyframes pop{from{transform:scale(.97);opacity:0}}
+.nextrow{margin-top:var(--s4);display:flex;flex-wrap:wrap;gap:var(--s2);justify-content:flex-end}
+.flip{margin-top:var(--s4);padding-top:var(--s4);border-top:1.5px dashed var(--line);animation:pop .35s var(--spring)}
+.hint{font-size:.92rem;color:var(--soft);margin-top:var(--s3)}
+/* matching */
+.match{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin-top:var(--s4)}
+.match .col{display:flex;flex-direction:column;gap:var(--s2)}
+.match .opt{min-height:54px;font-size:1rem;overflow-wrap:anywhere}
+.match .opt.sel{border-color:var(--ch);background:var(--ch-tint)}
+.match .opt.done{visibility:hidden}
+.match .opt.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.clock{font-variant-numeric:tabular-nums;font-weight:700}
+/* end */
+.endflower{width:120px;height:140px;display:block;margin:var(--s2) 0 0}
+.score{font-family:var(--display);font-weight:800;font-size:clamp(2.6rem,2rem + 3vw,4rem);margin:var(--s2) 0;line-height:1}
+.missed{list-style:none;padding:0;margin:var(--s3) 0;display:grid;gap:var(--s2)}
+.missed li{background:var(--sky1);border-radius:var(--r-s);padding:var(--s2) var(--s3);display:flex;flex-wrap:wrap;gap:2px var(--s3)}
+/* petals and bloom toast */
+.petal{position:fixed;width:12px;height:18px;border-radius:50% 50% 50% 50% / 70% 70% 30% 30%;pointer-events:none;z-index:50;
+  animation:petal 1.2s var(--ease) forwards}
+@keyframes petal{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+.toast{position:fixed;left:16px;right:16px;margin:0 auto;width:fit-content;bottom:calc(20px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:var(--s3);
+  max-width:460px;background:var(--paper-solid);border:1.5px solid var(--ch);border-radius:var(--r-pill);padding:var(--s2) var(--s5) var(--s2) var(--s2);
+  box-shadow:var(--shadow-lift);font-weight:700;animation:toast 4.2s var(--ease) forwards}
+.toast svg{width:48px;height:56px;flex:none;animation:open 1s var(--spring)}
+@keyframes toast{0%{opacity:0;transform:translateY(20px)}10%,85%{opacity:1;transform:none}100%{opacity:0;transform:translateY(10px)}}
+@keyframes open{from{transform:scale(.3) rotate(-30deg)}}
+@media (max-width:480px){
+  .total{width:112px;height:112px;font-size:1.35rem}
+  .big3{gap:var(--s2)}
+  .big3 .opt{font-size:1.25rem;padding:var(--s2);gap:var(--s1)}
+  .big3 .opt kbd{display:none}
+  .big3 .opt.right::after,.big3 .opt.wrong::after{margin-left:var(--s1)}
+  .match .opt{font-size:.93rem;padding:var(--s2)}
+  .batches{grid-template-columns:1fr 1fr;gap:var(--s2)}
+  .batch{grid-template-columns:1fr;padding:var(--s2) var(--s3) var(--s3);gap:0}
+  .batch .plant{width:40px;height:50px}
+  .batch b{font-size:.95rem}
+  .act{padding-left:68px}
+  .act .ico{width:40px;height:40px;font-size:1.3rem}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="garden" aria-hidden="true">
+  <div class="rays"></div><div class="sun"></div><span class="dapple" style="left:8%;top:22%;width:180px;height:180px;--d:22s;--x:60px;--y:40px"></span><span class="dapple" style="left:62%;top:12%;width:240px;height:240px;--d:26s;--x:-50px;--y:60px"></span><span class="dapple" style="left:30%;top:58%;width:200px;height:200px;--d:24s;--x:70px;--y:-40px"></span><span class="dapple" style="left:78%;top:64%;width:260px;height:260px;--d:30s;--x:-60px;--y:-50px"></span><span class="dapple" style="left:46%;top:86%;width:170px;height:170px;--d:20s;--x:50px;--y:-30px"></span><span class="dapple" style="left:90%;top:36%;width:140px;height:140px;--d:18s;--x:-40px;--y:40px"></span>
+  <svg width="0" height="0" style="position:absolute"><symbol id="branch" viewBox="0 0 320 320"><path d="M0 310C60 245 110 175 190 112S285 42 312 18" stroke="#4E7D45" stroke-width="4" fill="none" stroke-linecap="round"/><g transform="translate(30 270) rotate(-80) scale(1.0)"><path d="M0 0C14-16 40-18 58 0C40 18 14 16 0 0Z" fill="#5E9A55"/><path d="M2 0H52" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/></g><g transform="translate(55 245) rotate(10) scale(1.1)"><path d="M0 0C14-16 40-18 58 0C40 18 14 16 0 0Z" fill="#79AE63"/><path d="M2 0H52" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/></g><g transform="translate(85 215) rotate(-95) scale(1.2)"><path d="M0 0C14-16 40-18 58 0C40 18 14 16 0 0Z" fill="#4A8248"/><path d="M2 0H52" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/></g><g transform="translate(110 185) rotate(0) scale(1.15)"><path d="M0 0C14-16 40-18 58 0C40 18 14 16 0 0Z" fill="#5E9A55"/><path d="M2 0H52" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/></g><g transform="translate(140 160) rotate(-100) scale(1.1)"><path d="M0 0C14-16 40-18 58 0C40 18 14 16 0 0Z" fill="#9CC27F"/><path d="M2 0H52" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/></g><g transform="translate(165 132) rotate(-10) scale(1.05)"><path d="M0 0C14-16 40-18 58 0C40 18 14 16 0 0Z" fill="#4A8248"/><path d="M2 0H52" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/></g><g transform="translate(195 108) rotate(-110) scale(1.0)"><path d="M0 0C14-16 40-18 58 0C40 18 14 16 0 0Z" fill="#79AE63"/><path d="M2 0H52" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/></g><g transform="translate(225 85) rotate(-20) scale(0.95)"><path d="M0 0C14-16 40-18 58 0C40 18 14 16 0 0Z" fill="#5E9A55"/><path d="M2 0H52" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/></g><g transform="translate(255 60) rotate(-115) scale(0.85)"><path d="M0 0C14-16 40-18 58 0C40 18 14 16 0 0Z" fill="#9CC27F"/><path d="M2 0H52" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/></g><g transform="translate(280 38) rotate(-35) scale(0.8)"><path d="M0 0C14-16 40-18 58 0C40 18 14 16 0 0Z" fill="#79AE63"/><path d="M2 0H52" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/></g><g transform="translate(120 150)"><ellipse cx="0" cy="-7" rx="4.5" ry="7" fill="#FFFDF5" transform="rotate(0)"/><ellipse cx="0" cy="-7" rx="4.5" ry="7" fill="#FFFDF5" transform="rotate(72)"/><ellipse cx="0" cy="-7" rx="4.5" ry="7" fill="#FFFDF5" transform="rotate(144)"/><ellipse cx="0" cy="-7" rx="4.5" ry="7" fill="#FFFDF5" transform="rotate(216)"/><ellipse cx="0" cy="-7" rx="4.5" ry="7" fill="#FFFDF5" transform="rotate(288)"/><circle r="3.5" fill="#E0A21A"/></g><g transform="translate(240 52)"><ellipse cx="0" cy="-7" rx="4.5" ry="7" fill="#FFF1D6" transform="rotate(0)"/><ellipse cx="0" cy="-7" rx="4.5" ry="7" fill="#FFF1D6" transform="rotate(72)"/><ellipse cx="0" cy="-7" rx="4.5" ry="7" fill="#FFF1D6" transform="rotate(144)"/><ellipse cx="0" cy="-7" rx="4.5" ry="7" fill="#FFF1D6" transform="rotate(216)"/><ellipse cx="0" cy="-7" rx="4.5" ry="7" fill="#FFF1D6" transform="rotate(288)"/><circle r="3.5" fill="#E0A21A"/></g></symbol></svg>
+  <svg class="branch b1" viewBox="0 0 320 320"><use href="#branch"/></svg>
+  <svg class="branch b2" viewBox="0 0 320 320"><g transform="translate(320 0) scale(-1 1)"><use href="#branch"/></g></svg>
+  <svg class="branch b3" viewBox="0 0 320 320"><g transform="rotate(25 160 160)"><use href="#branch"/></g></svg>
+</div>
+<main class="wrap" id="app">
+  <section class="screen active" id="home"></section>
+  <section class="screen" id="play"></section>
+  <section class="screen" id="end"></section>
+</main>
+<script>
+/* ================= CONTENT (edit here) ================= */
+/*
+  Each word is one line: [ German, English, example, wrong sentence, forms, note, also accept ]
+  - German:   exactly as in the book. Nouns keep article and plural ("der Kuh, ¨-e" style),
+              "(Sg.)" means singular only. "|" marks a separable verb (auf|bauen).
+  - English:  the meaning.
+  - example:  a German sentence. Put the word, in the form used, in [square brackets].
+              Book examples are used where the book gives one.
+  - wrong:    a sentence where the word does NOT make sense (for "Does it make sense?").
+              Also uses [brackets]. Leave "" if there is none.
+  - forms:    verb forms with pronoun: "er baut auf, hat aufgebaut". Leave "" if none.
+  - note:     a short extra (a phrase from the book, a case). Optional.
+  - also accept: other answers for "Type it", separated by "/". Optional.
+  Progress is saved per German entry, so changing the German text resets that word.
+*/
+const CONTENT = {
+  title: "Netzwerk neu B1.1 · Lernwortschatz",   // the part before " · " is shown small above the title
+  subtitle: "Kapitel 1–3",
+  saveKey: "b1-netzwerk-k1-k2.v1",   // keep this key, or saved progress is lost
+  knownAt: 3,          // a word counts as "gelernt" after this many net correct answers
+  roundSizes: [10, 20, 40, 0],   // 0 = all
+
+  // Interface texts (German). {n}, {m} etc. are filled in by the page.
+  ui: {
+    words: "{n} Wörter und Ausdrücke",
+    known: "{k} / {n} gelernt",
+    knownRule: "gelernt = {n} richtige Antworten",
+    route: "Lernweg für heute",
+    step1: "1 · Wörter auswählen",
+    batchKnown: "{k} von {n} gelernt",
+    wholeChapter: "{ch} komplett",
+    everything: "Alles",
+    none: "Keine",
+    weak: "★ Schwache Wörter ({n})",
+    poolWeak: "Du übst deine {n} schwachen Wörter.",
+    poolSel: "{n} Wörter ausgewählt.",
+    step2: "2 · Übung auswählen",
+    round: "Runde", all: "Alle",
+    direction: "Richtung", dirDe: "Deutsch → Englisch", dirEn: "Englisch → Deutsch", dirMix: "Gemischt",
+    available: "{n} Wörter verfügbar", availableOne: "1 Wort verfügbar",
+    noNouns: "Keine Nomen in dieser Auswahl", noVerbs: "Keine Verben in dieser Auswahl", chooseFirst: "Wähle zuerst Wörter aus",
+    saved: "Der Fortschritt wird nur in diesem Browser gespeichert.",
+    reset: "Fortschritt löschen",
+    resetConfirm: "Den Fortschritt für alle Wörter löschen? Das kann man nicht rückgängig machen.",
+    menu: "← Menü",
+    show: "Antwort zeigen",
+    flashHint: "Sag die Antwort zuerst leise für dich. Enter oder Leertaste zeigt sie.",
+    again: "✗ Noch mal", knew: "✓ Gewusst",
+    plural: "Plural", noPlural: "kein Plural (Sg.)", onlyPlural: "nur Plural (Pl.)",
+    whatMeans: "Was bedeutet das?", whichGerman: "Wie heißt das auf Deutsch?",
+    ctxQ: "Was bedeutet das markierte Wort hier?",
+    right: "✓ Richtig", near: "≈ Fast richtig", wrong: "✗ Leider falsch",
+    senseQ: "Passt das markierte Wort in diesen Satz?",
+    senseYes: "✓ Ergibt Sinn", senseNo: "✗ Ergibt keinen Sinn",
+    senseBad: "Dieser Satz ergibt keinen Sinn. So passt das Wort:", senseGood: "Dieser Satz ergibt Sinn.",
+    typeNoun: "Schreib das deutsche Nomen <b>mit Artikel</b>.", typeOther: "Schreib das deutsche Wort.",
+    yourAnswer: "Deine Antwort", check: "Prüfen", solution: "Lösung zeigen",
+    youWrote: "Du hast geschrieben:",
+    wrongArticle: "Richtiges Wort, falscher Artikel: Es heißt <b lang=\"de\">{a}</b>.",
+    noArticle: "Richtiges Wort – denk an den Artikel <b lang=\"de\">{a}</b>.",
+    capital: "Nomen schreibt man im Deutschen groß.",
+    umlaut: "Achte auf die Umlaute oder ß.",
+    meaning: "Bedeutung", startsWith: "beginnt mit", gapLabel: "Das fehlende Wort (in der richtigen Form)", hint: "Tipp", answer: "Lösung",
+    formsQ: "Schreib die Präsensform und das Perfekt (mit <i>hat</i> oder <i>ist</i>).", present: "Präsens", perfekt: "Perfekt",
+    matchQ: "Tippe auf ein deutsches Wort und dann auf seine Bedeutung.", matchDone: "✓ Alles in {n} Sekunden zugeordnet",
+    you: "du",
+    next: "Weiter →",
+    roundDone: "Runde fertig",
+    end90: "Ausgezeichnet! Probier eine schwierigere Übung mit denselben Wörtern oder nimm einen neuen Block.",
+    end60: "Gute Fortschritte! Übe die falschen Wörter noch einmal und probier dann eine andere Übung.",
+    endLow: "Diese Wörter brauchen noch eine Runde. Mach zuerst die Karteikarten und versuch es dann noch einmal.",
+    practise: "Noch einmal üben", practiseN: "Diese {n} Wörter noch einmal üben", practiseOne: "Dieses Wort noch einmal üben",
+    newRound: "Neue Runde", otherAct: "Andere Übung wählen",
+    keys: "Sonderzeichen", insert: "{c} einfügen",
+    bloomed: "{b} blüht – alle Wörter gelernt!",
+    soundOn: "Ton an", soundOff: "Ton aus"
+  },
+
+  route: [
+    "Wähle zwei oder drei Blöcke. Mach zuerst <b>Karteikarten</b>, dann <b>Multiple Choice</b> und <b>Bedeutung im Kontext</b>.",
+    "Dieselben Blöcke noch einmal mit <b>Schreib es!</b>, <b>der / die / das</b> und <b>Lückentext</b>.",
+    "Mach eine kurze Pause und wiederhole dann Schritt 1 und 2 mit den nächsten Blöcken.",
+    "Etwa eine Stunde später: Drück auf <b>Schwache Wörter</b> und mach <b>Ergibt das Sinn?</b> und <b>Schreib es!</b>.",
+    "Am Abend: Wähle <b>Alles</b> und mach <b>Zuordnen</b>, <b>Verbformen</b> und <b>Schreib es!</b>.",
+    "Am nächsten Morgen: fünf Minuten <b>Schwache Wörter</b>, bevor der Tag beginnt."
+  ],
+
+  activities: [
+    { id: "flash", icon: "🌱", name: "Karteikarten",         desc: "Wort sehen, an die Bedeutung denken, Karte umdrehen." },
+    { id: "mc", icon: "🌼",    name: "Multiple Choice",      desc: "Wähle die Bedeutung aus vier Möglichkeiten." },
+    { id: "ctx", icon: "🔍",   name: "Bedeutung im Kontext", desc: "Lies einen Satz und wähle die Bedeutung des markierten Wortes." },
+    { id: "sense", icon: "🐝", name: "Ergibt das Sinn?",     desc: "Entscheide, ob das Wort im Satz sinnvoll ist." },
+    { id: "type", icon: "✏️",  name: "Schreib es!",          desc: "Du siehst Englisch und schreibst Deutsch – mit Artikel." },
+    { id: "art", icon: "🌿",   name: "der / die / das",      desc: "Schnelles Artikeltraining mit den Nomen." },
+    { id: "gap", icon: "🧩",   name: "Lückentext",           desc: "Ergänze den Satz mit der richtigen Form." },
+    { id: "match", icon: "🦋", name: "Zuordnen",             desc: "Sechs Paare gegen die Uhr." },
+    { id: "forms", icon: "🌻", name: "Verbformen",           desc: "Präsens (er/sie/es) und Perfekt." }
+  ],
+
+  chapters: [
+  { id: "k1", name: "Kapitel 1", theme: "Urlaub", batches: [
+
+    { id: "k1a", name: "Urlaubsformen", words: [
+      ["der Winterurlaub, -e", "winter holiday", "Im [Winterurlaub] fahren wir jedes Jahr in die Berge.", "Unser [Winterurlaub] war dieses Jahr im August."],
+      ["das Skigebiet, -e", "ski area, ski resort", "Das [Skigebiet] hat 40 Pisten und viele Lifte.", "Im [Skigebiet] kann man im warmen Meer tauchen."],
+      ["der (Ski-)Lift, -e", "(ski) lift", "Wir fahren mit dem [Lift] auf den Berg.", "Ich fahre mit dem [Lift] über den Ozean nach Amerika.", "", "", "der Lift/der Skilift"],
+      ["der Strandurlaub, -e", "beach holiday", "Für einen [Strandurlaub] brauche ich nur Sonne, Sand und ein gutes Buch.", "Beim [Strandurlaub] fahren wir den ganzen Tag Ski."],
+      ["die Küste, -n", "coast", "Wir fahren an die [Küste] und gehen jeden Tag schwimmen.", "Die [Küste] liegt mitten in den Alpen, weit weg vom Meer."],
+      ["der Sand (Sg.)", "sand", "Die Kinder bauen eine Burg aus [Sand].", "Ich trinke jeden Morgen ein Glas [Sand]."],
+      ["die Strandpromenade, -n", "seafront promenade", "Abends spazieren wir auf der [Strandpromenade] am Meer entlang.", "Die [Strandpromenade] liegt ganz oben auf dem Berg."],
+      ["der Urlaubsgruß, ¨-e", "holiday greeting (e.g. on a postcard)", "Ich schicke dir einen [Urlaubsgruß] aus Italien.", "Zum Mittagessen habe ich einen [Urlaubsgruß] gegessen."]
+    ]},
+
+    { id: "k1b", name: "Urlaubsplanung", words: [
+      ["der Zeitpunkt (Sg.)", "point in time, moment", "Jetzt ist ein guter [Zeitpunkt], um den Urlaub zu planen.", "Der [Zeitpunkt] wiegt drei Kilo."],
+      ["der Terminkalender, -", "diary, appointment calendar", "Ich schreibe den Arzttermin in meinen [Terminkalender].", "Ich koche die Suppe im [Terminkalender]."],
+      ["rechtzeitig", "in good time, on time", "Wir müssen [rechtzeitig] buchen, sonst sind alle Hotels voll.", "Wir waren [rechtzeitig] am Bahnhof, deshalb haben wir den Zug verpasst."],
+      ["gründlich", "thorough(ly)", "Ich habe den Reiseführer [gründlich] gelesen.", "Ich habe die Wohnung [gründlich] geputzt, deshalb ist sie jetzt sehr schmutzig."],
+      ["buchen", "to book", "Wir wollen ein schickes Hotel [buchen].", "Ich [buche] heute Abend das Wetter für morgen.", "er bucht, hat gebucht", "ein schickes Hotel buchen"],
+      ["sich entschließen", "to decide, make up one's mind", "Wir haben uns [entschlossen], im Sommer nach Norwegen zu fahren.", "Ich habe mich [entschlossen], aber ich weiß noch nicht, was ich will.", "er entschließt sich, hat sich entschlossen", "", "entschließen"],
+      ["die Halbpension (Sg.)", "half board", "Bei [Halbpension] sind Frühstück und Abendessen im Preis enthalten.", "Bei [Halbpension] bekommt man drei Mahlzeiten am Tag."],
+      ["die Vollpension (Sg.)", "full board", "Mit [Vollpension] bekommt man Frühstück, Mittagessen und Abendessen im Hotel.", "Bei [Vollpension] gibt es im Hotel gar kein Essen."],
+      ["höchstens", "at most", "Das Hotel darf [höchstens] 100 Euro pro Nacht kosten.", "Wir bleiben [höchstens] drei Tage, wahrscheinlich zwei Wochen."],
+      ["enthalten sein", "to be included", "Frühstück ist im Preis [enthalten].", "Das Frühstück ist im Preis [enthalten], deshalb müssen wir es extra bezahlen.", "", "Frühstück ist im Preis enthalten."],
+      ["der Kompromiss, -e", "compromise", "Ich will ans Meer, du willst in die Berge – wir brauchen einen [Kompromiss].", "Wir haben einen [Kompromiss] gefunden: Wir machen alles genau so, wie ich es will."],
+      ["meinetwegen", "fine by me, as far as I'm concerned", "Du willst campen? [Meinetwegen], dann fahren wir campen.", "Nein, auf keinen Fall! [Meinetwegen] machen wir das."],
+      ["dabei sein", "to be included (there's something for everyone)", "Dann ist für jeden etwas [dabei].", "Im Programm ist für jeden etwas [dabei], aber es gibt nur eine einzige Aktivität.", "", "Dann ist für jeden etwas dabei."],
+      ["der Einfall, ¨-e", "idea", "Das ist ein guter [Einfall]!", "Der [Einfall] ist aus Holz und steht in der Küche.", "", "Das ist ein guter Einfall."],
+      ["ein|packen", "to pack", "Hast du die Sonnencreme schon [eingepackt]?", "Nach dem Urlaub habe ich alles aus dem Koffer [eingepackt] und in den Schrank gelegt.", "er packt ein, hat eingepackt"],
+      ["aus|packen", "to unpack", "Nach der Reise habe ich sofort den Koffer [ausgepackt].", "Vor der Abreise habe ich alle Kleider in den Koffer [ausgepackt].", "er packt aus, hat ausgepackt"],
+      ["der Mitarbeiter, -", "employee, member of staff (m)", "Der [Mitarbeiter] an der Rezeption hat uns sehr geholfen.", "Unser neuer [Mitarbeiter] ist ein Kühlschrank."],
+      ["die Mitarbeiterin, -nen", "employee, member of staff (f)", "Die [Mitarbeiterin] im Reisebüro hat uns ein tolles Hotel empfohlen.", "Die [Mitarbeiterin] hat noch nie in der Firma gearbeitet und kennt dort niemanden."]
+    ]},
+
+    { id: "k1c", name: "Unterkünfte", words: [
+      ["das Ferienhaus, ¨-er", "holiday home, holiday cottage", "Wir mieten ein [Ferienhaus] mit Garten direkt am See.", "Das [Ferienhaus] passt in meine Hosentasche."],
+      ["das Wellnesshotel, -s", "spa hotel", "Im [Wellnesshotel] gibt es eine Sauna und Massagen.", "Das [Wellnesshotel] ist ein kleines Zelt ohne Wasser und Strom."],
+      ["die Hütte, -n", "hut, cabin, mountain lodge", "Wir übernachten in einer einfachen [Hütte] in den Bergen.", "Die kleine [Hütte] hat 500 Zimmer und drei Schwimmbäder."],
+      ["die Badewanne, -n", "bath, bathtub", "Nach dem Skifahren liege ich gern in der warmen [Badewanne].", "Ich fahre mit der [Badewanne] zur Arbeit."],
+      ["im Freien übernachten", "to sleep outdoors", "Im Sommer wollen wir ohne Zelt [im Freien übernachten].", "Wir haben im Hotelzimmer [im Freien übernachtet]."],
+      ["zelten", "to camp, go camping", "Wir [zelten] am See und schlafen in unserem kleinen Zelt.", "Wir [zelten] in einem Fünf-Sterne-Hotel.", "er zeltet, hat gezeltet"],
+      ["auf|bauen", "to put up, set up", "Zuerst haben wir das Zelt [aufgebaut].", "Am letzten Tag haben wir das Zelt [aufgebaut] und sind nach Hause gefahren.", "er baut auf, hat aufgebaut", "das Zelt aufbauen"],
+      ["der Ausblick, -e", "view (out from a window or balcony)", "Vom Balkon hat man einen herrlichen [Ausblick] auf die Berge.", "Unser Zimmer hat keine Fenster, aber einen herrlichen [Ausblick]."],
+      ["die Aussicht, -en", "view (e.g. from a summit); prospect", "Die [Aussicht] vom Gipfel ist fantastisch.", "Im dunklen Keller ist die [Aussicht] fantastisch."],
+      ["herrlich", "wonderful, glorious", "Das Wetter war [herrlich]: Sonne und 25 Grad.", "Das Wetter war [herrlich]: Es hat jeden Tag geregnet und gestürmt."],
+      ["schick", "smart, stylish, chic", "Für das Abendessen ziehe ich ein [schickes] Kleid an.", "Das Hotel ist sehr [schick]: alt, schmutzig und kaputt."],
+      ["der Aufenthalt, -e", "stay", "Wir wünschen Ihnen einen schönen [Aufenthalt] in unserem Hotel.", "Ich habe meinen [Aufenthalt] im Supermarkt gekauft."],
+      ["vorbei sein", "to be over", "Der Aufenthalt ist fast [vorbei].", "Der Urlaub ist schon [vorbei], er beginnt morgen.", "", "Der Aufenthalt ist fast vorbei."]
+    ]},
+
+    { id: "k1d", name: "Reisen", words: [
+      ["das Urlaubsziel, -e", "holiday destination", "Mallorca ist ein beliebtes [Urlaubsziel].", "Wir haben unser [Urlaubsziel] im Koffer mitgenommen."],
+      ["die Entfernung, -en", "distance", "Die [Entfernung] zwischen den beiden Dörfern ist nur zwei Kilometer.", "Die [Entfernung] zum Strand beträgt 30 Grad."],
+      ["die Fahrtzeit, -en", "journey time", "Die [Fahrtzeit] mit dem Zug beträgt etwa vier Stunden.", "Die [Fahrtzeit] beträgt 200 Kilometer."],
+      ["gegen", "around, about (with times)", "Wir kommen [gegen] acht Uhr an.", "Ich komme [gegen] acht Uhr, also ganz genau um 8:00 Uhr – keine Minute früher oder später.", "", "gegen acht Uhr"],
+      ["der Hauptbahnhof, ¨-e", "main (railway) station", "Der Zug nach Hamburg fährt vom [Hauptbahnhof] ab.", "Am [Hauptbahnhof] landen die Flugzeuge."],
+      ["der ICE, -s", "ICE (German high-speed train)", "Mit dem [ICE] ist man schnell in Hamburg.", "Der [ICE] ist ein Eis mit Schokolade."],
+      ["der Kofferraum, ¨-e", "boot (of a car)", "Die Koffer passen nicht alle in den [Kofferraum].", "Mein Fahrrad hat einen großen [Kofferraum]."],
+      ["die Schifffahrt, -en", "boat trip", "Wir machen eine [Schifffahrt] auf dem Rhein.", "Wir machen eine [Schifffahrt] durch die Wüste."],
+      ["das Boot, -e", "boat", "Wir fahren mit dem [Boot] zur Insel.", "Wir fahren mit dem [Boot] über die Autobahn."]
+    ]},
+
+    { id: "k1e", name: "Urlaub in der Natur", words: [
+      ["die Alm, -en", "mountain pasture, alpine meadow", "Im Sommer sind die Kühe oben auf der [Alm].", "Die [Alm] liegt am Strand, direkt am Meer."],
+      ["die Kuh, ¨-e", "cow", "Die [Kuh] gibt Milch.", "Die [Kuh] fliegt über das Dach."],
+      ["der Wanderer, -", "hiker, walker", "Viele [Wanderer] machen auf der Hütte eine Pause.", "Der [Wanderer] sitzt den ganzen Tag im Auto und geht nie zu Fuß."],
+      ["das Gebirge, -", "mountains, mountain range", "Im [Gebirge] kann es auch im Sommer kalt werden.", "Hier gibt es keinen einzigen Berg, wir sind mitten im [Gebirge]."],
+      ["der Himmel (Sg.)", "sky", "Der [Himmel] ist heute ganz blau.", "Die Fische schwimmen im [Himmel]."],
+      ["die Wiese, -n", "meadow", "Die Kinder spielen auf der [Wiese].", "Zum Frühstück trinke ich eine [Wiese]."],
+      ["die Traube, -n", "grape", "Aus [Trauben] macht man Wein.", "Die [Traube] ist so groß wie ein Haus."],
+      ["reif", "ripe", "Die Tomaten sind rot und [reif].", "Die Bananen sind noch ganz grün, also sind sie [reif]."],
+      ["brennen", "to burn", "Ein Feuer [brennt].", "Das Wasser im Glas [brennt].", "es brennt, hat gebrannt", "Ein Feuer brennt."],
+      ["giftig", "poisonous", "Manche Pilze sind [giftig], man darf sie nicht essen.", "Dieser Pilz ist [giftig], du kannst ihn ohne Problem essen."],
+      ["das Insekt, -en", "insect", "Eine Mücke ist ein [Insekt].", "Ein Elefant ist ein großes [Insekt]."],
+      ["der Schutz (Sg.)", "protection", "Sonnencreme ist ein guter [Schutz] gegen die Sonne.", "Ohne Jacke habe ich einen guten [Schutz] gegen die Kälte.", "", "einen Insektenschutz verwenden"],
+      ["das Netz, -e", "net", "Über dem Bett hängt ein [Netz] gegen Mücken.", "Ich trinke mein Wasser aus einem [Netz]."],
+      ["die Einsamkeit (Sg.)", "loneliness, solitude", "Auf der Alm genießt er die Ruhe und die [Einsamkeit].", "Auf dem vollen Marktplatz mit tausend Menschen genießt er die [Einsamkeit]."],
+      ["einsam", "lonely, isolated", "Die Hütte liegt [einsam] im Wald.", "Ich fühle mich [einsam], weil so viele Freunde bei mir sind."],
+      ["der Empfang (Sg.)", "reception, signal (phone)", "Das Handy hat keinen [Empfang].", "Mein Handy hat super [Empfang], deshalb kann ich nicht telefonieren.", "", "Das Handy hat keinen Empfang."],
+      ["weg sein", "to be away, to be gone", "Die Stadt ist weit [weg].", "Die Stadt ist weit [weg], nur zwei Minuten zu Fuß.", "", "Die Stadt ist weit weg."],
+      ["das Heimweh (Sg.)", "homesickness", "Im Ausland hatte ich oft [Heimweh] nach meiner Familie.", "Ich bin zu Hause bei meiner Familie und habe großes [Heimweh] nach zu Hause."],
+      ["sich erkälten", "to catch a cold", "Ich habe mich im Regen [erkältet].", "Ich habe mich [erkältet], deshalb fühle ich mich heute fantastisch.", "er erkältet sich, hat sich erkältet", "", "erkälten"]
+    ]},
+
+    { id: "k1f", name: "Urlaubsaktivitäten", words: [
+      ["das Abenteuer, -", "adventure", "Die Reise durch den Dschungel war ein echtes [Abenteuer].", "Ich habe ein spannendes [Abenteuer] erlebt: Ich habe den ganzen Tag geschlafen.", "", "ein Abenteuer erleben"],
+      ["das Erlebnis, -se", "experience", "Die Fahrt mit dem Heißluftballon war ein tolles [Erlebnis].", "Ich habe das [Erlebnis] in den Kühlschrank gestellt."],
+      ["entspannend", "relaxing", "Ein Tag im Wellnesshotel ist sehr [entspannend].", "Der Stress im Büro war sehr [entspannend]."],
+      ["angenehm", "pleasant", "Das Wasser hat eine [angenehme] Temperatur.", "Der Abend war sehr [angenehm]: Es war laut, kalt und schmutzig."],
+      ["sich erholen", "to rest, recover, relax", "Im Urlaub möchte ich mich gut [erholen].", "Nach zwölf Stunden Arbeit ohne Pause habe ich mich gut [erholt].", "er erholt sich, hat sich erholt", "", "erholen"],
+      ["faulenzen", "to laze around, do nothing", "Am Strand will ich nur [faulenzen] und nichts tun.", "Heute [faulenze] ich: Ich arbeite zehn Stunden und putze die Wohnung.", "er faulenzt, hat gefaulenzt"],
+      ["spazieren", "to stroll, go for a walk", "Am Abend gehen wir am See [spazieren].", "Wir gehen im Schwimmbad unter Wasser [spazieren]."],
+      ["der Pilz, -e", "mushroom", "Im Herbst sammeln wir [Pilze] im Wald.", "Ich trinke jeden Morgen einen [Pilz].", "", "Pilze sammeln"],
+      ["mit|arbeiten", "to work (on something), help out", "Im Sommer hat sie auf einem Bauernhof [mitgearbeitet].", "Ich habe beim Projekt [mitgearbeitet], aber ich habe gar nichts gemacht.", "er arbeitet mit, hat mitgearbeitet"],
+      ["vorbei|kommen", "to drop by, come round", "Gestern ist meine Freundin kurz bei mir [vorbeigekommen].", "Sie ist gestern bei mir [vorbeigekommen], aber sie war gar nicht bei mir.", "er kommt vorbei, ist vorbeigekommen"]
+    ]},
+
+    { id: "k1g", name: "Stimmung", words: [
+      ["begeistert sein", "to be enthusiastic, thrilled", "Die Kinder sind vom Urlaub total [begeistert].", "Sie war total [begeistert] und hat sich furchtbar gelangweilt.", "", "", "begeistert"],
+      ["gut/schlecht gelaunt sein", "to be in a good/bad mood", "Heute scheint die Sonne, deshalb bin ich gut [gelaunt].", "Er ist schlecht [gelaunt] und lacht die ganze Zeit fröhlich.", "", "", "gut gelaunt sein/schlecht gelaunt sein/gut gelaunt/schlecht gelaunt/gelaunt sein"],
+      ["zufrieden sein", "to be satisfied, content", "Mit dem Hotel waren wir sehr [zufrieden].", "Ich bin sehr [zufrieden], deshalb beschwere ich mich.", "", "", "zufrieden"],
+      ["genervt sein", "to be annoyed", "Der Nachbar macht laute Musik, ich bin total [genervt].", "Alles ist ruhig und schön, deshalb bin ich so [genervt].", "", "", "genervt"],
+      ["enttäuscht sein", "to be disappointed", "Das Hotel war nicht so schön wie im Katalog – wir waren [enttäuscht].", "Der Urlaub war noch besser als erwartet, wir sind sehr [enttäuscht].", "", "", "enttäuscht"],
+      ["verzweifelt sein", "to be desperate, in despair", "Ich habe meinen Pass verloren und bin völlig [verzweifelt].", "Alles läuft perfekt, deshalb bin ich völlig [verzweifelt].", "", "", "verzweifelt"]
+    ]},
+
+    { id: "k1h", name: "andere Wörter (K1)", words: [
+      ["beinahe", "almost, nearly", "Ich war [beinahe] drei Monate auf der Alm.", "Er hat [beinahe] gewonnen – er war Erster.", "", "Ich war beinahe drei Monate auf der Alm."],
+      ["auf", "open (Ohren auf! = listen up!)", "Ohren [auf]! Jetzt kommt eine wichtige Information.", "Die Tür ist [auf], niemand kann hinein.", "", "Ohren auf!"],
+      ["drüben", "over there", "Siehst du die Hütte da [drüben]?", "Das Buch ist hier in meiner Hand, da [drüben]."],
+      ["hierher", "here (to this place)", "Komm bitte [hierher]!", "Wir sind gestern [hierher] gekommen, deshalb waren wir noch nie hier."],
+      ["momentan", "at the moment, currently", "[Momentan] habe ich viel zu tun.", "[Momentan] war ich als Kind oft krank."],
+      ["eher", "rather, more", "Auf der Alm ist es [eher] einsam.", "Mit 40 Grad ist es heute [eher] kalt.", "", "Auf der Alm ist es eher einsam."],
+      ["jedenfalls", "in any case, anyway", "Ich weiß nicht, ob es regnet – [jedenfalls] nehme ich einen Schirm mit.", "Ich komme [jedenfalls] mit, aber ich bleibe sicher zu Hause."],
+      ["ca.", "approx., about (= circa)", "Die Fahrt dauert [ca.] drei Stunden.", "Die Fahrt dauert [ca.] genau 3 Stunden, 12 Minuten und 4 Sekunden.", "", "= circa", "circa/ca"],
+      ["falls", "if, in case", "[Falls] ihr Lust habt, meldet euch.", "Ich nehme einen dicken Pullover mit, [falls] es sehr heiß wird.", "", "Falls ihr Lust habt, meldet euch."],
+      ["offenbar", "apparently, evidently", "[Offenbar] hatten auch andere diese Idee.", "[Offenbar] ist niemand gekommen – der Saal ist voll.", "", "Offenbar hatten auch andere diese Idee."],
+      ["der Typ, -en", "guy, bloke; type", "Der [Typ] an der Bar ist sehr nett.", "Zum Frühstück esse ich einen [Typ]."],
+      ["der Chat, -s", "chat (online)", "Wir haben den Plan im [Chat] besprochen.", "Ich habe den [Chat] gestreichelt und er hat miaut."],
+      ["erfahren", "to find out, learn (news)", "Ich habe gestern [erfahren], dass Lisa ein Baby bekommt.", "Ich habe die Neuigkeit [erfahren], aber ich weiß nichts davon.", "er erfährt, hat erfahren"],
+      ["die Neuigkeit, -en", "(piece of) news", "Ich habe eine tolle [Neuigkeit]: Ich habe einen neuen Job!", "Die [Neuigkeit] ist schon zehn Jahre alt und alle kennen sie."],
+      ["der Rückblick, -e", "look back, review", "Im Dezember gibt es im Fernsehen viele [Rückblicke] auf das Jahr.", "Im [Rückblick] auf das nächste Jahr plane ich eine Reise."],
+      ["solche", "such", "Wir kennen [solche] Listen.", "Ich mag [solche] Filme nicht, deshalb sehe ich sie so gern.", "", "Wir kennen solche Listen."],
+      ["tragen", "to carry; to wear", "Kannst du bitte meinen Koffer [tragen]?", "Ich [trage] meine Brille an den Füßen.", "er trägt, hat getragen"],
+      ["vorne liegen", "to be at the front, near the top", "Berlin liegt in dieser Liste ganz [vorne].", "Berlin ist auf Platz 50 von 50 – es liegt ganz [vorne].", "", "Berlin liegt in dieser Liste ganz vorne."],
+      ["wieso", "why, how come", "[Wieso] fahren wir nicht an die Ostsee?", "„[Wieso] wohnst du?“ – „In Berlin.“", "", "Wieso fahren wir nicht an die Ostsee?"],
+      ["das Zeug (Sg.)", "stuff", "Pack dein [Zeug] in den Koffer!", "Ich habe gar kein Gepäck, aber zehn Taschen voller [Zeug]."],
+      ["da", "as, since (= because)", "[Da] die Stadt sehr bekannt ist, gibt es viele Touristen.", "[Da] es regnet, brauche ich keinen Schirm.", "", "Da die Stadt sehr bekannt ist, gibt es viele Touristen."],
+      ["obwohl", "although", "[Obwohl] es geregnet hat, waren wir gut gelaunt.", "[Obwohl] ich müde war, bin ich früh ins Bett gegangen.", "", "Obwohl es geregnet hat, waren wir gut gelaunt."],
+      ["zu", "to (+ infinitive)", "Ich habe keine Lust, lange nach einer Unterkunft [zu] suchen.", "", "", "+ Infinitiv"]
+    ]}
+  ]},
+
+  { id: "k2", name: "Kapitel 2", theme: "Geräte, Werbung, Geld", batches: [
+
+    { id: "k2a", name: "Geräte und Zubehör", words: [
+      ["der Staubsauger, -", "vacuum cleaner, hoover", "Mit dem [Staubsauger] mache ich den Teppich sauber.", "Ich wasche meine Kleidung im [Staubsauger]."],
+      ["die Waschmaschine, -n", "washing machine", "Ich wasche die Handtücher in der [Waschmaschine].", "Ich koche Kaffee in der [Waschmaschine]."],
+      ["der Kopfhörer, -", "headphones", "Im Zug höre ich Musik mit meinem [Kopfhörer].", "Ich sehe mir die Fotos mit dem [Kopfhörer] an."],
+      ["die Powerbank, -s", "power bank", "Mein Akku ist leer – zum Glück habe ich eine [Powerbank] dabei.", "Ich zahle mein Geld bei der [Powerbank] auf mein Konto ein."],
+      ["der USB-Stick, -s", "USB stick, memory stick", "Ich speichere die Fotos auf einem [USB-Stick].", "Ich rühre die Suppe mit dem [USB-Stick] um."],
+      ["der Knopf, ¨-e", "button", "Drück auf den grünen [Knopf], dann geht die Maschine an.", "Zum Frühstück esse ich einen [Knopf]."],
+      ["die Taste, -n", "key, button (keyboard, device)", "Drück die [Taste] „Enter“.", "Die [Taste] ist voll mit heißem Kaffee."],
+      ["der Monitor, -e", "monitor, screen", "Der [Monitor] ist sehr groß, so sehe ich alles gut.", "Ich höre Musik mit dem [Monitor]."],
+      ["ein|schalten", "to switch on, turn on", "Ich habe den Monitor [eingeschaltet].", "Ich habe das Licht [eingeschaltet], jetzt ist es ganz dunkel.", "er schaltet ein, hat eingeschaltet", "den Monitor einschalten"],
+      ["installieren", "to install", "Ich muss die App erst [installieren].", "Ich habe die App [installiert], deshalb ist sie nicht auf meinem Handy.", "er installiert, hat installiert"],
+      ["das Ladekabel, -", "charging cable", "Ich habe mein [Ladekabel] vergessen, jetzt kann ich das Handy nicht laden.", "Ich trinke Wasser aus dem [Ladekabel]."],
+      ["an|schließen", "to connect, plug in", "Hast du das Kabel schon [angeschlossen]?", "Ich habe den Fernseher an den Kühlschrank [angeschlossen], jetzt läuft der Film im Kühlschrank.", "er schließt an, hat angeschlossen", "ein Kabel anschließen"],
+      ["der Handyakku, -s", "mobile phone battery", "Mein [Handyakku] ist schon wieder leer.", "Mein [Handyakku] ist ganz voll, ich muss das Handy sofort laden."],
+      ["auf|laden", "to charge (up)", "Ich muss den Akku [aufladen].", "Ich habe den Akku [aufgeladen], jetzt ist er leer.", "er lädt auf, hat aufgeladen", "den Akku aufladen"],
+      ["laden", "to charge; to load", "Ich muss mein Handy [laden].", "Ich [lade] mein Handy mit Wasser.", "er lädt, hat geladen", "das Handy laden"],
+      ["sparsam", "economical, thrifty", "Die neue Waschmaschine ist sehr [sparsam] – sie braucht wenig Strom.", "Er ist sehr [sparsam] und gibt jeden Tag viel Geld aus."],
+      ["stumm schalten", "to mute, switch to silent", "Im Kino muss man das Handy [stumm schalten].", "Ich habe das Handy [stumm geschaltet], jetzt klingelt es sehr laut.", "er schaltet stumm, hat stumm geschaltet", "das Handy stumm schalten", "stummschalten"],
+      ["(sich) an|schaffen", "to get, buy (for oneself)", "Ich habe mir ein neues Handy [angeschafft].", "Ich habe mir ein neues Handy [angeschafft], jetzt habe ich keins mehr.", "er schafft an, hat angeschafft", "sich ein neues Handy anschaffen", "anschaffen/sich anschaffen"],
+      ["dabei|haben", "to have with you, have on you", "Hast du dein Ladekabel [dabei]?", "Ich habe meinen Schirm [dabei], er ist zu Hause.", "er hat dabei, hat dabeigehabt"]
+    ]},
+
+    { id: "k2b", name: "reparieren und reklamieren", words: [
+      ["reklamieren", "to complain about, return (faulty goods)", "Der Staubsauger ist kaputt, ich will ihn [reklamieren].", "Das Gerät funktioniert perfekt, deshalb [reklamiere] ich es.", "er reklamiert, hat reklamiert"],
+      ["um|tauschen", "to exchange (in a shop)", "Die Hose ist zu klein, ich möchte sie [umtauschen].", "Die Hose passt perfekt und gefällt mir sehr, deshalb möchte ich sie [umtauschen].", "er tauscht um, hat umgetauscht"],
+      ["zurück|geben", "to give back, return", "Ich habe das Buch in der Bibliothek [zurückgegeben].", "Ich habe dir dein Buch [zurückgegeben], jetzt hast du es nicht mehr.", "er gibt zurück, hat zurückgegeben"],
+      ["die Garantie, -n", "guarantee, warranty", "Das Gerät hat zwei Jahre [Garantie].", "Ich trinke jeden Morgen eine [Garantie]."],
+      ["die Quittung, -en", "receipt", "Ohne [Quittung] kann man nichts umtauschen.", "Im Winter trage ich eine warme [Quittung]."],
+      ["kaputt|gehen", "to break, break down", "Mein Föhn ist [kaputtgegangen].", "Das Handy ist [kaputtgegangen], jetzt funktioniert es wieder perfekt.", "er geht kaputt, ist kaputtgegangen"],
+      ["reparieren", "to repair, fix", "Kannst du mein Fahrrad [reparieren]?", "Er hat das Fahrrad [repariert], jetzt ist es kaputt.", "er repariert, hat repariert"],
+      ["zufrieden", "satisfied, happy", "Ich bin mit dem neuen Laptop sehr [zufrieden].", "Ich bin sehr [zufrieden] mit dem Laptop und bringe ihn sofort zurück."],
+      ["testen", "to test, try out", "Ich will das Gerät erst [testen], bevor ich es kaufe.", "Ich habe das Gerät gründlich [getestet], ohne es einzuschalten.", "er testet, hat getestet"],
+      ["benötigen", "to need, require", "Für die App [benötigen] Sie ein Passwort.", "Ich [benötige] gar nichts, bitte bring mir viele Dinge mit.", "er benötigt, hat benötigt"],
+      ["die Anleitung, -en", "instructions", "Lies zuerst die [Anleitung], dann baust du den Schrank auf.", "Die [Anleitung] ist ein kleiner Hund und bellt."],
+      ["die Gebrauchsanweisung, -en", "user manual, operating instructions", "In der [Gebrauchsanweisung] steht, wie man das Gerät reinigt.", "Die [Gebrauchsanweisung] ist ein Gericht mit Nudeln."]
+    ]},
+
+    { id: "k2c", name: "smartes Wohnen", words: [
+      ["automatisch", "automatic(ally)", "Das Licht geht [automatisch] an, wenn man ins Zimmer kommt.", "Das Licht geht [automatisch] an: Ich drücke jedes Mal selbst auf den Schalter."],
+      ["bedienen", "to operate (a device)", "Man kann die Heizung auch von Hand [bedienen].", "Den Fernseher kann man ganz leicht [bedienen]: Man braucht dafür nur fünf Ingenieure.", "er bedient, hat bedient", "etwas von Hand bedienen"],
+      ["an|passen", "to adjust, adapt (to)", "Man kann das Licht an die Stimmung [anpassen].", "Ich habe die Hose an meine Größe [angepasst], jetzt passt sie gar nicht mehr.", "er passt an, hat angepasst", "an + A.: das Licht an die Stimmung anpassen"],
+      ["berühren", "to touch", "Bitte die Bilder im Museum nicht [berühren]!", "Ich habe den Mond mit der Hand [berührt].", "er berührt, hat berührt"],
+      ["reinigen", "to clean", "Der Roboter [reinigt] den Boden automatisch.", "Ich habe den Boden [gereinigt], jetzt ist er schmutziger als vorher.", "er reinigt, hat gereinigt"],
+      ["technisch", "technical", "Ich habe ein [technisches] Problem mit meinem Computer.", "Die Blume hat ein [technisches] Problem mit ihren Blättern."],
+      ["die Technologie, -n", "technology", "Smartphones nutzen moderne [Technologie].", "Im Garten pflanze ich eine [Technologie]."],
+      ["smart", "smart (intelligent device)", "Mit einer [smarten] Uhr kann man auch telefonieren.", "Die alte Lampe ist sehr [smart]: Sie hat keinen Strom und keine App."],
+      ["machen", "to turn into, make into", "Wir wollen die Wohnung zu einem Smart Home [machen].", "", "", "zu + D.: die Wohnung zu einem Smart Home machen", "machen zu"],
+      ["die Alarmanlage, -n", "alarm system, burglar alarm", "Die [Alarmanlage] schützt das Haus vor Einbrechern.", "Die [Alarmanlage] ist ganz leise, damit niemand etwas hört."],
+      ["der Einbruch, ¨-e", "burglary, break-in", "Nach dem [Einbruch] fehlten der Fernseher und der Schmuck.", "Beim [Einbruch] haben die Diebe uns ein Geschenk gebracht."],
+      ["die Gefahr, -en", "danger", "Bei Gewitter besteht in den Bergen große [Gefahr].", "Es gibt keine [Gefahr], deshalb laufen alle schnell weg."],
+      ["sicher", "safe, secure; sure", "Mit der Alarmanlage fühlen wir uns [sicher].", "Die Haustür ist offen, deshalb ist das Haus sehr [sicher]."],
+      ["der Neubau, -ten", "new building", "Wir wohnen in einem [Neubau] von 2024.", "Der [Neubau] ist 300 Jahre alt."],
+      ["die Haustür, -en", "front door", "Ich schließe abends die [Haustür] ab.", "Ich fahre mit der [Haustür] in die Stadt."],
+      ["der Fingerabdruck, ¨-e", "fingerprint", "Mein Handy öffnet sich mit meinem [Fingerabdruck].", "Ich habe meinen [Fingerabdruck] mit der Post an meine Oma geschickt, sie trägt ihn jetzt als Mütze."],
+      ["der Sprachassistent, -en", "voice assistant", "Ich frage den [Sprachassistenten] nach dem Wetter.", "Der [Sprachassistent] kann nicht hören und nicht sprechen."],
+      ["auf|nehmen", "to record; to take in", "Die Kamera hat alles [aufgenommen].", "Ich habe das Konzert [aufgenommen], aber ich habe nichts gespeichert und kein Gerät benutzt.", "er nimmt auf, hat aufgenommen"],
+      ["gleichzeitig", "at the same time, simultaneously", "Sie kocht und telefoniert [gleichzeitig].", "Ich mache beides [gleichzeitig]: das eine heute und das andere morgen."],
+      ["der Tagesablauf, ¨-e", "daily routine", "Mein [Tagesablauf]: um 7 Uhr aufstehen, um 8 Uhr zur Arbeit fahren.", "Mein [Tagesablauf] dauert drei Wochen."]
+    ]},
+
+    { id: "k2d", name: "Werbung", words: [
+      ["das Produkt, -e", "product", "Die Firma bringt ein neues [Produkt] auf den Markt.", "Das [Produkt] ist ein Gefühl, das ich gestern hatte."],
+      ["auf den Markt kommen", "to come onto the market, be launched", "Das neue Handy ist letzte Woche [auf den Markt gekommen].", "Das Handy ist noch nicht [auf den Markt gekommen], aber ich habe es schon im Laden gekauft.", "er kommt auf den Markt, ist auf den Markt gekommen"],
+      ["das Kaufverhalten, -", "buying behaviour", "Werbung beeinflusst unser [Kaufverhalten].", "Mein [Kaufverhalten] ist blau und wiegt zwei Kilo."],
+      ["das Verhalten, -", "behaviour", "Sein [Verhalten] im Restaurant war sehr unhöflich.", "Ich habe mein [Verhalten] in den Koffer gepackt."],
+      ["der Slogan, -s", "slogan", "Der [Slogan] ist kurz, man kann ihn sich gut merken.", "Der [Slogan] ist so lang wie ein Roman."],
+      ["an|sprechen", "to appeal to; to speak to", "Diese Werbung hat mich sofort [angesprochen].", "Die Werbung hat mich sehr [angesprochen], deshalb habe ich sie überhaupt nicht beachtet.", "er spricht an, hat angesprochen", "Werbung spricht Gefühle an."],
+      ["auf|fallen", "to be noticeable, stand out", "Mir ist [aufgefallen], dass das Plakat überall hängt.", "Das Plakat ist allen [aufgefallen], aber niemand hat es gesehen.", "er fällt auf, ist aufgefallen"],
+      ["wirken", "to have an effect (on); to seem", "Die Werbung [wirkt] auf junge Leute sehr modern.", "Die Werbung [wirkt] gar nicht, deshalb kaufen alle das Produkt.", "er wirkt, hat gewirkt", "auf + A."],
+      ["wecken", "to arouse, awaken; to wake (up)", "Werbung soll Wünsche [wecken].", "Der Wecker hat mich [geweckt], deshalb habe ich weitergeschlafen.", "er weckt, hat geweckt", "Wünsche wecken"],
+      ["beeinflussen", "to influence", "Werbung [beeinflusst] uns, auch wenn wir es nicht merken.", "Werbung [beeinflusst] mich nicht, deshalb kaufe ich alles aus der Werbung.", "er beeinflusst, hat beeinflusst"],
+      ["der Rabatt, -e", "discount", "Heute gibt es 20 Prozent [Rabatt] auf alle Schuhe.", "Mit [Rabatt] ist alles viel teurer."],
+      ["das Sonderangebot, -e", "special offer", "Die Jacke war im [Sonderangebot] – nur 30 Euro statt 80.", "Im [Sonderangebot] kostet alles doppelt so viel."],
+      ["das Merkmal, -e", "feature, characteristic", "Ein wichtiges [Merkmal] guter Werbung ist ein kurzer Slogan.", "Ich habe das [Merkmal] im Kühlschrank vergessen."],
+      ["frech", "cheeky, impudent", "Das Kind ist [frech] und streckt allen die Zunge heraus.", "Er ist sehr [frech]: immer höflich, ruhig und brav."],
+      ["ausgezeichnet", "excellent", "Das Essen war [ausgezeichnet] – wir kommen bestimmt wieder.", "Das Essen war [ausgezeichnet], deshalb kommen wir nie wieder."],
+      ["bemerken", "to notice", "Hast du [bemerkt], dass Anna eine neue Brille hat?", "Ich habe nichts [bemerkt], denn ich habe alles ganz genau gesehen.", "er bemerkt, hat bemerkt"],
+      ["verbieten", "to forbid, ban", "Hier ist Rauchen [verboten].", "Rauchen ist hier [verboten], also raucht bitte hier.", "er verbietet, hat verboten"],
+      ["vertrauen", "to trust", "Ich [vertraue] meiner besten Freundin.", "Ich [vertraue] ihm nicht, deshalb gebe ich ihm meinen Wohnungsschlüssel.", "er vertraut, hat vertraut"],
+      ["reichen", "to be enough", "Danke, ein Stück Kuchen [reicht] schon.", "Das Geld [reicht] nicht, ich kann alles bezahlen.", "er reicht, hat gereicht", "Das reicht schon."],
+      ["aufmerksam", "attentive", "Die Schüler hören [aufmerksam] zu.", "Er hört [aufmerksam] zu und schläft dabei."],
+      ["interessiert", "interested", "Sie ist sehr [interessiert] an Technik.", "Ich bin sehr [interessiert] und höre deshalb gar nicht zu."],
+      ["die Erinnerung, -en", "memory", "Ich habe schöne [Erinnerungen] an meine Kindheit.", "Ich habe eine schöne [Erinnerung] an nächste Woche."],
+      ["das Magazin, -e", "magazine", "In dem [Magazin] gibt es viele Seiten mit Werbung.", "Ich trinke ein [Magazin] mit Milch."],
+      ["die Vorstellung, -en", "idea, notion", "Ich habe eine klare [Vorstellung] davon, wie meine Wohnung aussehen soll.", "Ich habe keine [Vorstellung], deshalb weiß ich ganz genau, was ich will."]
+    ]},
+
+    { id: "k2e", name: "Geld und Banken", words: [
+      ["die EC-Karte, -n", "bank card, debit card", "Kann ich mit [EC-Karte] bezahlen?", "Ich schreibe meiner Oma aus dem Urlaub eine [EC-Karte] mit einem Foto vom Strand."],
+      ["die Geheimzahl, -en", "PIN (number)", "Ich gebe meine [Geheimzahl] am Automaten ein.", "Meine [Geheimzahl] erzähle ich allen Leuten."],
+      ["der Geldautomat, -en", "cash machine, ATM", "Ich hole Geld am [Geldautomaten].", "Am [Geldautomaten] kaufe ich frisches Brot."],
+      ["das Girokonto, -konten", "current account", "Mein Gehalt kommt jeden Monat auf mein [Girokonto].", "Mein [Girokonto] fährt mit dem Zug nach Wien."],
+      ["gratis", "free (of charge)", "Der Eintritt ist [gratis], man muss nichts bezahlen.", "Das Konzert ist [gratis] und kostet 50 Euro."],
+      ["genügen", "to be enough, suffice", "Eine Stunde [genügt] für den Test.", "Ein Glas Wasser [genügt] mir nicht, deshalb brauche ich nichts mehr.", "er genügt, hat genügt"],
+      ["sich lohnen", "to be worth it, pay off", "Das [lohnt] sich nicht.", "Der Film ist sehr langweilig, das [lohnt] sich wirklich.", "es lohnt sich, hat sich gelohnt", "Das lohnt sich nicht.", "lohnen"],
+      ["sich leisten", "to afford", "Ein neues Auto kann ich mir nicht [leisten].", "Ich habe kein Geld, aber ich kann mir alles [leisten].", "er leistet sich, hat sich geleistet", "", "leisten"],
+      ["das Portemonnaie, -s", "purse, wallet", "Mein Geld ist im [Portemonnaie].", "In meinem [Portemonnaie] steht mein Fahrrad."]
+    ]},
+
+    { id: "k2f", name: "andere Wörter (K2)", words: [
+      ["an|haben", "to have on, wear", "Was hattest du gestern auf der Party [an]?", "Sie hat einen dicken Wintermantel [an], weil es 40 Grad heiß ist.", "er hat an, hat angehabt"],
+      ["die Ausnahme, -n", "exception", "Normalerweise trinke ich keinen Kaffee, aber heute mache ich eine [Ausnahme].", "Alle sind ohne [Ausnahme] gekommen, nur Paul nicht."],
+      ["bereits", "already", "Der Zug ist [bereits] abgefahren.", "Ich bin [bereits] da, aber ich komme erst morgen."],
+      ["bloß", "only, just", "Das kostet [bloß] 10 Euro.", "Er hat [bloß] einen Euro – er ist sehr reich.", "", "Das kostet bloß 10 Euro."],
+      ["diesmal", "this time", "[Diesmal] fahren wir nicht ans Meer, sondern in die Berge.", ""],
+      ["daher/darum/deswegen", "therefore, that's why", "Es regnet, [deswegen] nehme ich einen Schirm mit.", "Es regnet, [deswegen] lasse ich den Schirm zu Hause.", "", "", "daher/darum/deswegen"],
+      ["sodass", "so that, with the result that", "Es hat stark geregnet, [sodass] wir zu Hause geblieben sind.", "Die Sonne hat geschienen, [sodass] wir ganz nass geworden sind.", "", "", "so dass"],
+      ["ebenfalls", "also, likewise", "Mein Bruder wohnt in Berlin, meine Schwester wohnt [ebenfalls] dort.", "Ich wohne in Berlin, meine Schwester wohnt [ebenfalls] in Rom."],
+      ["vor einer Frage stehen", "to be faced with a question", "Wir [stehen vor einer Frage]: Kaufen wir ein neues Handy oder reparieren wir das alte?", ""],
+      ["geschehen", "to happen", "Was ist hier [geschehen]?", "Der Unfall ist morgen [geschehen].", "es geschieht, ist geschehen"],
+      ["merkwürdig", "strange, peculiar, remarkable", "Das ist [merkwürdig] – gestern hat das Gerät noch funktioniert.", "Es ist alles ganz normal und wie immer – sehr [merkwürdig]!"],
+      ["seltsam", "strange, odd, weird", "Ich habe ein [seltsames] Geräusch gehört.", ""],
+      ["nähen", "to sew", "Meine Oma [näht] mir einen Rock.", "Ich [nähe] die Suppe mit Nadel und Faden.", "er näht, hat genäht"],
+      ["rein", "pure", "Das war [reines] Glück!", "Das Wasser ist ganz [rein] und sehr schmutzig.", "", "reines Glück"],
+      ["sich Sorgen machen", "to worry", "Ich [mache mir Sorgen] um meinen Bruder.", "Ich [mache mir Sorgen], weil alles perfekt ist.", "er macht sich Sorgen, hat sich Sorgen gemacht", "", "Sorgen machen"],
+      ["das Taschentuch, ¨-er", "handkerchief, tissue", "Ich habe Schnupfen und brauche ein [Taschentuch].", "Ich trinke meinen Tee aus einem [Taschentuch]."],
+      ["der Transport, -e", "transport", "Der [Transport] der Möbel kostet 200 Euro.", "Ich habe den [Transport] zum Abendessen gegessen."],
+      ["verraten", "to give away, reveal; to betray", "Ich [verrate] dir ein Geheimnis.", "Ich habe niemandem etwas [verraten], deshalb wissen es jetzt alle.", "er verrät, hat verraten"],
+      ["die Wand, ¨-e", "wall", "Das Bild hängt an der [Wand].", "Ich trinke Wasser aus der [Wand]."],
+      ["streichen", "to paint (a wall)", "Wir haben die Wand gelb [gestrichen].", "Wir haben die Wand nicht berührt, aber wir haben sie neu [gestrichen].", "er streicht, hat gestrichen", "eine Wand streichen"],
+      ["wegen", "because of", "[Wegen] des Regens bleiben wir zu Hause.", "[Wegen] des Regens ist die Straße ganz trocken.", "", "+ Genitiv"],
+      ["trotz", "despite, in spite of", "[Trotz] des Regens gehen wir spazieren.", "[Trotz] des Regens werden wir nass.", "", "+ Genitiv"]
+    ]}
+  ]},
+  { id: "k3", name: "Kapitel 3", theme: "Arbeitswelt", batches: [
+
+    { id: "k3a", name: "Veränderungen", words: [
+      ["die Gewohnheit, -en", "habit", "Früh aufzustehen ist eine gute [Gewohnheit].", "Das war meine [Gewohnheit]: Ich habe es gestern zum ersten und letzten Mal gemacht."],
+      ["gewohnt", "usual, accustomed", "Nach dem Urlaub kehre ich in meinen [gewohnten] Alltag zurück.", "Das ist für mich ganz neu und völlig [gewohnt]."],
+      ["raus", "out", "Ich will mal [raus] aus dem gewohnten Alltag.", "Ich will [raus] aus dem Haus, deshalb bleibe ich den ganzen Tag drinnen.", "", "raus aus dem gewohnten Alltag"],
+      ["üblich", "usual, customary", "In Deutschland ist es [üblich], vor dem Essen „Guten Appetit“ zu sagen.", "Das ist sehr [üblich], das hat noch nie jemand gemacht."],
+      ["historisch", "historic(al)", "Die Altstadt hat viele [historische] Gebäude.", "Das Gebäude ist sehr [historisch], es wurde letzte Woche gebaut."],
+      ["die Krise, -n", "crisis", "Die Firma steckt in einer tiefen [Krise].", "Alles läuft perfekt – was für eine [Krise]!"],
+      ["die Trennung, -en", "separation, break-up", "Nach der [Trennung] von ihrem Mann ist sie umgezogen.", "Nach der [Trennung] wohnen die beiden glücklich zusammen."],
+      ["die Rückkehr (Sg.)", "return", "Nach seiner [Rückkehr] aus Australien hat er eine neue Wohnung gesucht.", "Nach seiner [Rückkehr] nach Hause war er noch immer im Ausland."],
+      ["verschwinden", "to disappear", "Meine Brille ist [verschwunden] – ich finde sie nirgends.", "Der Schlüssel ist [verschwunden], er liegt hier vor mir auf dem Tisch.", "er verschwindet, ist verschwunden", "Präteritum: verschwand"],
+      ["verursachen", "to cause", "Der Sturm hat große Schäden [verursacht].", "Der viele Regen hat die Trockenheit [verursacht].", "er verursacht, hat verursacht"],
+      ["führen", "to lead (to)", "Das [führt] zu Veränderungen.", "Zu wenig Schlaf [führt] zu mehr Energie.", "er führt, hat geführt", "zu + D.: Das führt zu Veränderungen."],
+      ["der Prozess, -e", "process", "Eine Sprache zu lernen ist ein langer [Prozess].", "Der lange [Prozess] hat nur eine Sekunde gedauert."],
+      ["der Gegensatz, ¨-e", "contrast, opposite", "Im [Gegensatz] zu früher arbeiten heute viele Menschen von zu Hause.", "Groß ist der [Gegensatz] von riesig.", "", "im Gegensatz zu früher"],
+      ["minimal", "minimal(ly), slight(ly)", "Das Leben hat sich nur [minimal] verändert.", "Das Leben hat sich nur [minimal] verändert – alles ist völlig anders.", "", "↔ radikal"],
+      ["radikal", "radical(ly), drastic(ally)", "Das Leben hat sich [radikal] verändert.", "Das Leben hat sich [radikal] verändert – fast alles ist gleich geblieben.", "", "↔ minimal"]
+    ]},
+
+    { id: "k3b", name: "über Zeit sprechen", words: [
+      ["während", "during; while", "[Während] des Studiums hat sie in einem Café gearbeitet.", "[Während] ich tief geschlafen habe, habe ich ein Buch gelesen."],
+      ["mittlerweile", "by now, in the meantime", "Früher wohnte er in Wien, [mittlerweile] lebt er in Berlin.", "Das Baby ist gerade erst geboren und [mittlerweile] schon 80 Jahre alt."],
+      ["schließlich", "finally, in the end", "Wir haben lange gesucht und [schließlich] eine Wohnung gefunden.", "[Schließlich] habe ich angefangen – das war das Erste, was ich gemacht habe."],
+      ["seitdem", "since then", "2020 bin ich nach Leipzig gezogen, [seitdem] wohne ich dort.", "Ich ziehe nächstes Jahr nach Leipzig, [seitdem] wohne ich dort."],
+      ["von … auf", "from one … to the next", "[Von einem Tag auf den anderen] war alles anders.", "[Von einem Tag auf den anderen] hat sich ganz langsam, über zwanzig Jahre, alles verändert.", "", "von einem Tag auf den anderen", "von einem Tag auf den anderen"],
+      ["jahrelang", "for years", "Er hat [jahrelang] in derselben Firma gearbeitet.", "Ich habe [jahrelang] gewartet – fünf Minuten."]
+    ]},
+
+    { id: "k3c", name: "Arbeitswelt", words: [
+      ["die Arbeiterin, -nen", "(female) worker", "Die [Arbeiterin] steht jeden Tag acht Stunden an der Maschine.", "Die [Arbeiterin] hat in ihrem ganzen Leben noch nie gearbeitet."],
+      ["der Lehrling, -e", "apprentice, trainee", "Als [Lehrling] lernt er den Beruf des Bäckers.", "Der [Lehrling] ist der Chef und hat 40 Jahre Berufserfahrung."],
+      ["das Personal (Sg.)", "staff, personnel", "Das [Personal] im Hotel war sehr freundlich.", "Das [Personal] des Hotels besteht aus Betten und Tischen."],
+      ["die Handarbeit, -en", "manual work, handmade work", "Diese Schuhe sind [Handarbeit] – jedes Paar ist ein Unikat.", "Die Maschine macht alles automatisch – das ist echte [Handarbeit]."],
+      ["die Bedingung, -en", "condition", "Die [Bedingungen] in den Fabriken waren früher sehr schlecht.", "Die [Bedingungen] im Büro sind ideal: kein Licht, keine Heizung, kein Wasser."],
+      ["die Konkurrenz (Sg.)", "competition, competitors", "Die [Konkurrenz] auf dem Markt ist groß.", "Wir sind die einzige Firma auf dem Markt, es gibt sehr viel [Konkurrenz]."],
+      ["die Schulbildung (Sg.)", "(school) education", "Eine gute [Schulbildung] ist wichtig für den Beruf.", "Er hat eine gute [Schulbildung], obwohl er nie in der Schule war."],
+      ["die Disziplin (Sg.)", "discipline", "Für einen Marathon braucht man viel [Disziplin].", "Er hat viel [Disziplin] und macht nie seine Hausaufgaben."],
+      ["tolerant", "tolerant", "Meine Eltern waren sehr [tolerant] und haben mir viel erlaubt.", "Er ist sehr [tolerant] und akzeptiert keine andere Meinung."],
+      ["die Strafe, -n", "punishment, penalty, fine", "Wer zu schnell fährt, muss eine [Strafe] bezahlen.", "Als [Strafe] für die gute Note bekommt sie ein Geschenk.", "", "eine Strafe bekommen"]
+    ]},
+
+    { id: "k3e", name: "Sportunfall", words: [
+      ["die Fitness (Sg.)", "fitness", "Er achtet sehr auf seine [Fitness] und geht dreimal pro Woche joggen.", "Für meine [Fitness] sitze ich den ganzen Tag auf dem Sofa.", "", "auf die Fitness achten"],
+      ["die Form, -en", "shape, form", "Mit Sport hält sie sich in [Form].", "Ich halte mich in [Form]: Ich bewege mich nie.", "", "sich in Form halten"],
+      ["der Trend, -s", "trend", "Fitness liegt im [Trend].", "Das liegt total im [Trend], niemand macht das mehr.", "", "Fitness liegt im Trend."],
+      ["der Weltmeister, -", "world champion", "Deutschland wurde 2014 Fußball-[Weltmeister].", "Er ist [Weltmeister], aber er hat noch nie ein Spiel gewonnen."],
+      ["-fach", "-fold, … times (fünffach = five times)", "Sie ist eine [fünffache] Weltmeisterin.", "Sie ist [fünffache] Weltmeisterin – sie hat einmal gewonnen.", "", "eine fünffache Weltmeisterin", "fach"],
+      ["sich ereignen", "to happen, occur", "Der Unfall hat sich am Sonntag [ereignet].", "Der Unfall hat sich [ereignet], aber es ist nichts passiert.", "es ereignet sich, hat sich ereignet", "", "ereignen"],
+      ["stürzen", "to fall (badly)", "Sie ist beim Skifahren [gestürzt].", "Er ist [gestürzt] und stand dabei die ganze Zeit sicher auf den Beinen.", "er stürzt, ist gestürzt"],
+      ["die Wirbelsäule, -n", "spine", "Sie hat sich bei dem Sturz an der [Wirbelsäule] verletzt.", "Die [Wirbelsäule] ist ein kleiner Knochen in der Nase.", "", "sich an der Wirbelsäule verletzen"],
+      ["abwärts", "downwards", "Seit dem Unfall ist er vom Oberkörper [abwärts] gelähmt.", "Wir fahren mit dem Lift [abwärts] auf den Gipfel.", "", "vom Oberkörper abwärts gelähmt sein"],
+      ["auf|geben", "to give up", "Er hat nie [aufgegeben] und wieder laufen gelernt.", "Sie hat [aufgegeben] und immer weitergekämpft.", "er gibt auf, hat aufgegeben", "Präteritum: gab auf"],
+      ["der Mut (Sg.)", "courage", "Ihre Geschichte macht vielen Menschen [Mut].", "Er hat viel [Mut] und hat vor allem Angst.", "", "jemandem Mut machen"]
+    ]},
+
+    { id: "k3f", name: "sich beruflich engagieren", words: [
+      ["die Herausforderung, -en", "challenge", "Die neue Stelle ist eine große [Herausforderung].", "Das ist eine große [Herausforderung] – das ist ganz leicht."],
+      ["sich ein|setzen", "to stand up (for), campaign (for)", "Sie hat sich für die Rechte von Frauen [eingesetzt].", "Sie hat sich für den Umweltschutz [eingesetzt] und nichts dafür getan.", "er setzt sich ein, hat sich eingesetzt", "für + A.", "einsetzen/sich einsetzen"],
+      ["politisch", "political(ly)", "Sie ist [politisch] sehr engagiert.", "Mein Hund ist [politisch] sehr engagiert und geht wählen.", "", "politisch engagiert sein"],
+      ["die Wahl, -en", "election; choice", "Bei der [Wahl] haben viele junge Leute abgestimmt.", "Ich hatte keine [Wahl]: Es gab hundert Möglichkeiten."],
+      ["kämpfen", "to fight (for)", "Sie hat für ihre Selbstständigkeit [gekämpft].", "Er hat für mehr Freiheit [gekämpft], aber er wollte gar keine Freiheit.", "er kämpft, hat gekämpft", "für + A.: für die Selbstständigkeit kämpfen"],
+      ["die Heldin, -nen", "heroine", "Für viele Menschen ist sie eine echte [Heldin].", "Die [Heldin] hat allen Menschen geschadet, alle haben Angst vor ihr."],
+      ["ehren", "to honour", "Die Stadt hat die Sportlerin mit einem Preis [geehrt].", "Die Stadt hat sie [geehrt]: Sie musste eine hohe Strafe bezahlen.", "er ehrt, hat geehrt"]
+    ]},
+
+    { id: "k3g", name: "Essgewohnheiten", words: [
+      ["die Ernährung (Sg.)", "diet, nutrition", "Eine gesunde [Ernährung] ist wichtig.", "Meine gesunde [Ernährung] besteht aus Chips und Cola."],
+      ["sich ernähren", "to eat, feed oneself", "Ich versuche, mich bewusst gesund zu [ernähren].", "Ich [ernähre] mich sehr gesund: nur Pommes und Schokolade.", "er ernährt sich, hat sich ernährt", "sich bewusst gesund ernähren", "ernähren"],
+      ["die Diät, -en", "diet (to lose weight)", "Ich mache eine [Diät], weil ich abnehmen möchte.", "Ich mache eine strenge [Diät] und esse jeden Tag drei Stück Torte."],
+      ["halten", "to keep (to); to hold", "Es ist schwer, eine Diät zu [halten].", "Ich [halte] Diät und esse den ganzen Tag Schokolade.", "er hält, hat gehalten", "Diät halten · Präteritum: hielt"],
+      ["das Nahrungsmittel, -", "food, foodstuff", "Brot und Reis sind wichtige [Nahrungsmittel].", "Ein Stein ist ein gesundes [Nahrungsmittel]."],
+      ["die Speise, -n", "dish, food", "Auf der Karte stehen viele warme [Speisen].", "Die [Speise] fährt jeden Morgen mit dem Bus zur Arbeit."],
+      ["die Frucht, ¨-e", "fruit", "Die Mango ist eine tropische [Frucht].", "Die Kartoffel ist eine süße [Frucht], die am Baum wächst."],
+      ["die Karotte, -n", "carrot", "Die [Karotte] ist orange und gesund.", "Die [Karotte] ist blau und wächst am Himmel."],
+      ["das Vitamin, -e", "vitamin", "Orangen haben viel [Vitamin] C.", "Ich habe mir ein [Vitamin] als Haustier gekauft."],
+      ["der Nachtisch, -e", "dessert", "Zum [Nachtisch] gibt es Eis.", "Als [Nachtisch] essen wir die Suppe vor dem Hauptgericht."],
+      ["biologisch", "organic; biological", "Wir kaufen nur [biologisches] Gemüse.", "Das Gemüse ist [biologisch]: voller Chemie und Pestizide."],
+      ["frisch", "fresh", "Das Brot ist ganz [frisch] vom Bäcker.", "Das Brot ist ganz [frisch], es ist zwei Wochen alt."],
+      ["vegetarisch", "vegetarian", "Ich esse [vegetarisch], also kein Fleisch und keinen Fisch.", "Das Gericht ist [vegetarisch]: Schweinefleisch mit Speck."]
+    ]},
+
+    { id: "k3h", name: "Reise-Dokumente", words: [
+      ["der Reisepass, ¨-e", "passport", "Für die Reise in die USA brauche ich einen [Reisepass].", "Ich koche die Suppe mit dem [Reisepass]."],
+      ["das Visum, Visa", "visa", "Für manche Länder braucht man ein [Visum].", "Zum Frühstück trinke ich ein [Visum]."],
+      ["überqueren", "to cross", "Wir haben mit dem Auto die Grenze [überquert].", "Wir haben die Straße [überquert] und sind auf derselben Seite geblieben.", "er überquert, hat überquert", "eine Grenze überqueren"],
+      ["die Botschaft, -en", "embassy; message", "Das Visum bekommt man bei der [Botschaft].", "Die [Botschaft] ist ein kleiner Vogel."],
+      ["das Konsulat, -e", "consulate", "Meinen neuen Pass habe ich beim [Konsulat] beantragt.", "Im [Konsulat] wachsen Tomaten und Gurken."],
+      ["der Zoll, ¨-e", "customs", "Am Flughafen müssen wir durch den [Zoll].", "Der [Zoll] ist ein süßer Kuchen mit Äpfeln."]
+    ]},
+
+    { id: "k3i", name: "Beziehungen zwischen Menschen", words: [
+      ["die Beziehung, -en", "relationship", "Die beiden haben eine glückliche [Beziehung].", "Sie haben eine glückliche [Beziehung], aber sie kennen sich nicht."],
+      ["das Verhältnis, -se", "relationship (between people), relations", "Ich habe ein gutes [Verhältnis] zu meinen Eltern.", "Ich habe ein sehr gutes [Verhältnis] zu ihm, wir streiten jeden Tag."],
+      ["sich verlieben", "to fall in love (with)", "Sie hat sich im Urlaub in einen Italiener [verliebt].", "Er hat sich in sie [verliebt] und kann sie überhaupt nicht leiden.", "er verliebt sich, hat sich verliebt", "in + A.", "verlieben"],
+      ["die Schwiegereltern (Pl.)", "parents-in-law", "Am Sonntag besuchen wir meine [Schwiegereltern], die Eltern meines Mannes.", "Meine [Schwiegereltern] sind die Kinder meiner Schwester."],
+      ["das Benehmen (Sg.)", "behaviour, manners", "Sein [Benehmen] beim Essen war sehr höflich.", "Sein [Benehmen] wiegt 70 Kilo."],
+      ["sich verhalten", "to behave", "Er hat sich auf der Party sehr nett [verhalten].", "Der Stein hat sich sehr höflich [verhalten].", "er verhält sich, hat sich verhalten", "Präteritum: verhielt", "verhalten"],
+      ["sich begrüßen", "to greet each other", "Die beiden haben sich mit einem Kuss [begrüßt].", "Zum Abschied haben wir uns herzlich [begrüßt].", "", "", "begrüßen"],
+      ["sich umarmen", "to hug (each other)", "Nach so langer Zeit haben sich die Freundinnen fest [umarmt].", "Wir haben uns [umarmt], ohne uns zu berühren.", "", "", "umarmen"],
+      ["siezen", "to address as „Sie“ (formal)", "Meinen Chef [sieze] ich, für mich ist er Herr Müller.", "Ich [sieze] meinen kleinen Sohn, er sagt „Sie“ zu mir.", "er siezt, hat gesiezt", "↔ duzen"],
+      ["duzen", "to address as „du“ (informal)", "Unter Freunden [duzt] man sich.", "Ich [duze] den Präsidenten bei unserem ersten offiziellen Treffen.", "er duzt, hat geduzt", "↔ siezen"],
+      ["unter", "among", "[Unter] Studierenden duzt man sich.", "", "", "Unter Studierenden duzt man sich."],
+      ["der Kuss, ¨-e", "kiss", "Sie gibt ihm zum Abschied einen [Kuss].", "Der [Kuss] liegt seit gestern im Kühlschrank."],
+      ["umgekehrt", "the other way round, vice versa", "Ich helfe dir und [umgekehrt] hilfst du mir.", "Er ist größer als ich und [umgekehrt] – ich bin auch größer als er."]
+    ]},
+
+    { id: "k3j", name: "andere Wörter (K3)", words: [
+      ["ausschließlich", "exclusively, only", "Der Parkplatz ist [ausschließlich] für Gäste.", "Der Raum ist [ausschließlich] für Mitarbeiter, alle dürfen hinein."],
+      ["wesentlich", "considerably, much; essential", "Die Situation ist [wesentlich] besser.", "Die Situation ist [wesentlich] besser – fast genau so wie vorher.", "", "Die Situation ist wesentlich besser."],
+      ["anwesend", "present (there)", "Alle Schüler sind heute [anwesend].", "Er war bei der Sitzung [anwesend], aber er war gar nicht da."],
+      ["nachher", "afterwards, later", "Ich rufe dich [nachher] an.", "Erst essen wir, [nachher] kochen wir das Essen."],
+      ["das Fach, ¨-er", "compartment; (school) subject", "Die Tasche hat viele [Fächer].", "Das [Fach] ist ein Tier mit vier Beinen.", "", "Die Tasche hat viele Fächer."],
+      ["das Camping (Sg.)", "camping", "[Camping] ist günstiger als ein Hotel.", "Beim [Camping] schlafen wir in einem Fünf-Sterne-Hotel."],
+      ["die Reihe, -n", "row; turn", "Bitte sprechen Sie der [Reihe] nach.", "Alle sprechen der [Reihe] nach – also alle gleichzeitig.", "", "der Reihe nach (= one after the other)"],
+      ["der Lift, -e", "lift, elevator (in a building)", "Wir fahren mit dem [Lift] in den fünften Stock.", "Wir fahren mit dem [Lift] in die Nachbarstadt."],
+      ["die Struktur, -en", "structure", "Der Text hat eine klare [Struktur].", "Der Text hat eine klare [Struktur]: Alles ist durcheinander."],
+      ["zufällig", "by chance", "Ich habe meine alte Lehrerin [zufällig] im Supermarkt getroffen.", "Wir haben uns [zufällig] getroffen – den Termin hatten wir seit Wochen geplant."],
+      ["der Sonnabend, -e", "Saturday (northern Germany)", "Am [Sonnabend] gehen wir auf den Markt.", "Der [Sonnabend] kommt direkt nach dem Montag."],
+      ["gucken", "to look, watch (informal)", "Wollen wir heute Abend einen Film [gucken]?", "Ich [gucke] Musik im Radio.", "er guckt, hat geguckt"],
+      ["auf|wachen", "to wake up", "Heute bin ich um sechs Uhr [aufgewacht].", "Ich bin [aufgewacht] und habe dabei tief und fest geschlafen.", "er wacht auf, ist aufgewacht"],
+      ["erstellen", "to create, draw up", "Ich habe eine Liste mit allen Aufgaben [erstellt].", "Ich habe die Liste [erstellt], aber es gibt noch keine Liste.", "er erstellt, hat erstellt", "eine Liste erstellen"],
+      ["veröffentlichen", "to publish", "Die Autorin hat ihr erstes Buch [veröffentlicht].", "Sie hat den Artikel [veröffentlicht], aber er ist geheim und niemand kann ihn lesen.", "er veröffentlicht, hat veröffentlicht"],
+      ["aus|suchen", "to choose, pick out", "Ich habe mir ein schönes Kleid [ausgesucht].", "Ich habe mir das Kleid [ausgesucht], aber ich hatte keine Wahl.", "er sucht aus, hat ausgesucht"],
+      ["auf|halten", "to hold open; to hold up", "Danke, dass Sie mir die Tür [aufgehalten] haben!", "Er hat mir die Tür [aufgehalten], deshalb ist sie mir ins Gesicht gefallen.", "er hält auf, hat aufgehalten", "Sie hält mir die Tür auf. · Präteritum: hielt auf"],
+      ["operieren", "to operate (on)", "Der Arzt hat ihr Knie [operiert].", "Der Bäcker hat das Brot [operiert].", "er operiert, hat operiert"],
+      ["klagen", "to complain; to sue", "Er [klagt] oft über Rückenschmerzen.", "Sie [klagt] nie, sie beschwert sich ständig über alles.", "er klagt, hat geklagt"],
+      ["relativ", "relatively", "Die Wohnung ist [relativ] günstig.", ""],
+      ["beziehungsweise", "or rather; respectively (bzw.)", "Ich wohne in Hamburg, [beziehungsweise] in einem kleinen Dorf bei Hamburg.", "", "", "bzw.", "bzw"],
+      ["schwach", "weak", "Nach der Grippe fühle ich mich noch [schwach].", "Er ist sehr [schwach] und trägt das Klavier allein."],
+      ["theoretisch", "theoretical(ly)", "[Theoretisch] ist das möglich, aber in der Praxis ist es schwierig.", ""],
+      ["innerhalb", "within, inside", "Bitte zahlen Sie [innerhalb] von zwei Wochen.", "Wir wohnen [innerhalb] der Stadt, weit draußen auf dem Land.", "", "↔ außerhalb"],
+      ["außerhalb", "outside", "Wir wohnen [außerhalb] der Stadt auf dem Land.", "Wir wohnen [außerhalb] der Stadt, direkt im Zentrum.", "", "↔ innerhalb"],
+      ["weshalb", "why, for what reason", "[Weshalb] bist du so spät gekommen?", "„[Weshalb] kommst du?“ – „Aus Spanien.“"]
+    ]}
+  ]}
+  ]
+};
+
+
+/* ================= data (built from CONTENT) ================= */
+const ITEMS = [], BY = {}, BATCH = {};
+CONTENT.chapters.forEach(ch => ch.batches.forEach(b => {
+  BATCH[b.id] = { ...b, ch: ch.id, chName: ch.name, ids: [] };
+  b.words.forEach(w => {
+    const [de, en, ex = "", bad = "", forms = "", note = "", acc = ""] = w;
+    const it = { id: de, de, en, ex, bad, forms, note, ch: ch.id, batch: b.id };
+    const m = de.match(/^(der|die|das) (.+?)(?:, (.+)| \((Sg\.|Pl\.)\))?$/);
+    const head = de.split(",")[0].replace(/\s*\((Sg|Pl)\.\)/, "").trim();
+    if (m) { it.noun = true; it.art = m[1]; it.word = m[2]; it.pl = m[3] || m[4] || ""; }
+    it.head = head;                                     // e.g. "der Winterurlaub", "auf|bauen"
+    it.answers = [head.replace(/\|/g, "")].concat(acc ? acc.split("/") : []).filter(a => !/[()]/.test(a));
+    it.kind = it.noun ? "noun" : (it.forms || /en$|ern$|eln$/.test(head.replace(/\|/g, "").split(" ").pop()) && !/ sein$/.test(head) ? "verb" : "other");
+    ITEMS.push(it); BY[de] = it; BATCH[b.id].ids.push(de);
+  });
+}));
+
+/* ================= state ================= */
+const store = {
+  load(){ try { return JSON.parse(localStorage.getItem(CONTENT.saveKey)) || null; } catch(e){ return null; } },
+  save(d){ try { localStorage.setItem(CONTENT.saveKey, JSON.stringify(d)); } catch(e){} }
+};
+let P = store.load();
+if (!P || P.v !== 1) P = { v: 1, p: {}, prefs: { sel: [CONTENT.chapters[0].batches[0].id], weak: false, size: 20, dir: "de" } };
+let S = null;            // the running round
+const save = () => store.save(P);
+
+/* ================= logic ================= */
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const rec = id => P.p[id] || { b: 0, w: 0, s: 0 };
+const known = id => rec(id).b >= CONTENT.knownAt;
+const isWeak = id => { const r = P.p[id]; return !!r && r.s > 0 && r.b < CONTENT.knownAt && r.w > 0; };
+
+function mark(id, ok){
+  const bt = BATCH[BY[id].batch], wasFull = bt.ids.every(known);
+  const r = P.p[id] || (P.p[id] = { b: 0, w: 0, s: 0 });
+  r.s++; r.t = Date.now();
+  if (ok) r.b = Math.min(5, r.b + 1); else { r.b = Math.max(0, r.b - 2); r.w++; }
+  if (S && ok) S.burst = true;
+  if (S && !wasFull && bt.ids.every(known)) S.bloom = bt.id;   // the whole batch is learned: its flower opens
+  save();
+}
+
+function poolIds(){
+  if (P.prefs.weak) return ITEMS.filter(i => isWeak(i.id)).map(i => i.id);
+  return P.prefs.sel.flatMap(b => BATCH[b] ? BATCH[b].ids : []);
+}
+const ELIGIBLE = {
+  flash: i => true, mc: i => true, ctx: i => /\[.+\]/.test(i.ex), sense: i => /\[.+\]/.test(i.ex),
+  type: i => true, art: i => i.noun, gap: i => /\[.+\]/.test(i.ex), match: i => true, forms: i => !!i.forms
+};
+const eligible = act => poolIds().filter(id => ELIGIBLE[act](BY[id]));
+
+function startRound(act, ids){
+  let list = shuffle(ids || eligible(act));
+  const n = P.prefs.size;
+  if (!ids && n && act !== "match") list = list.slice(0, n);
+  if (!ids && n && act === "match") list = list.slice(0, Math.max(6, Math.ceil(n / 6) * 6));
+  if (!list.length) return;
+  S = { act, ids: list, i: 0, right: 0, missed: [], requeued: {}, q: null, startedAt: Date.now() };
+  newQuestion();
+  show("play"); renderPlay();
+}
+
+function distractors(it, n, field){
+  const same = shuffle(ITEMS.filter(o => o.id !== it.id && o.kind === it.kind && o[field] !== it[field]));
+  const other = shuffle(ITEMS.filter(o => o.id !== it.id && o.kind !== it.kind && o[field] !== it[field]));
+  const out = [], seen = new Set([it[field]]);
+  for (const o of same.concat(other)) { if (!seen.has(o[field])) { out.push(o.id); seen.add(o[field]); } if (out.length === n) break; }
+  return out;
+}
+
+function newQuestion(){
+  if (S.act === "match") {
+    const ids = S.ids.slice(S.i, S.i + 6);
+    S.q = { ids, left: shuffle(ids), right: shuffle(ids), sel: null, done: [], errs: [], t0: Date.now() };
+    return;
+  }
+  const it = BY[S.ids[S.i]];
+  const dir = P.prefs.dir === "mix" ? (Math.random() < .5 ? "de" : "en") : P.prefs.dir;
+  S.q = { id: it.id, dir, picked: null, result: null, flipped: false };
+  if (S.act === "mc")  S.q.opts = shuffle([it.id].concat(distractors(it, 3, dir === "de" ? "en" : "head")));
+  if (S.act === "ctx") S.q.opts = shuffle([it.id].concat(distractors(it, 3, "en")));
+  if (S.act === "sense") S.q.showBad = !!it.bad && Math.random() < .5;
+}
+
+function finishQuestion(ok){
+  const id = S.q.id;
+  mark(id, ok);
+  if (ok) S.right++; else if (!S.missed.includes(id)) S.missed.push(id);
+  if (S.q.skipped) sfx.tap(); else if (!ok) sfx.wrong(); else if (S.q.result === "near") sfx.near(); else sfx.right();
+}
+
+function next(){
+  if (S.act === "match") S.i += S.q.ids.length; else S.i++;
+  if (S.i >= S.ids.length) { show("end"); renderEnd(); return; }
+  newQuestion(); renderPlay();
+}
+
+/* answer checking */
+const norm = s => String(s).toLowerCase().replace(/[.,!?;:„“"()]/g, "").replace(/\s+/g, " ").trim();
+const loose = s => norm(s).replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss");
+function check(input, answers){
+  if (!norm(input)) return "empty";
+  if (answers.some(a => norm(a) === norm(input))) return "right";
+  if (answers.some(a => loose(a) === loose(input))) return "near";
+  return "wrong";
+}
+
+function answerType(val){
+  const it = BY[S.q.id];
+  let res = check(val, it.answers), note = "";
+  if (res === "empty") return;
+  if (res === "wrong" && it.noun) {
+    const parts = norm(val).split(" ");
+    if (["der","die","das"].includes(parts[0]) && check(parts.slice(1).join(" "), it.answers.map(a => a.replace(/^(der|die|das) /, ""))) !== "wrong") note = "article";
+    else if (!["der","die","das"].includes(parts[0]) && check(val, it.answers.map(a => a.replace(/^(der|die|das) /, ""))) !== "wrong") note = "noart";
+  }
+  if (it.noun && (res === "right" || res === "near")) {
+    const w = val.trim().split(/\s+/)[1] || "";
+    if (w && w[0] === w[0].toLowerCase() && w[0] !== w[0].toUpperCase()) note = "capital";
+  }
+  S.q.result = res; S.q.note = note; S.q.given = val;
+  finishQuestion(res !== "wrong");
+  renderPlay();
+}
+
+function gapTarget(it){ const m = it.ex.match(/\[(.+?)\]/); return m ? m[1] : ""; }
+function answerGap(val){
+  const it = BY[S.q.id];
+  const res = check(val, [gapTarget(it)]);
+  if (res === "empty") return;
+  S.q.result = res; S.q.given = val;
+  finishQuestion(res !== "wrong"); renderPlay();
+}
+
+function answerForms(a, b){
+  const it = BY[S.q.id];
+  const [p1, p2] = splitForms(it);
+  const r1 = check(a, [p1]), r2 = check(b, [p2]);
+  if (r1 === "empty" && r2 === "empty") return;
+  S.q.r1 = r1; S.q.r2 = r2; S.q.given = [a, b];
+  const ok = r1 !== "wrong" && r1 !== "empty" && r2 !== "wrong" && r2 !== "empty";
+  S.q.result = ok ? ((r1 === "near" || r2 === "near") ? "near" : "right") : "wrong";
+  finishQuestion(ok); renderPlay();
+}
+function splitForms(it){
+  const [a, ...rest] = it.forms.split(", ");
+  const sp = a.indexOf(" ");
+  return [a.slice(sp + 1), rest.join(", "), a.slice(0, sp)];   // present (without pronoun), Perfekt, pronoun
+}
+
+function pick(choice){
+  const it = BY[S.q.id];
+  if (S.q.picked !== null) return;
+  S.q.picked = choice;
+  let ok;
+  if (S.act === "mc" || S.act === "ctx") ok = choice === it.id;
+  if (S.act === "art") ok = choice === it.art;
+  if (S.act === "sense") ok = (choice === "yes") === !S.q.showBad;
+  finishQuestion(ok); renderPlay();
+}
+
+function flash(knows){
+  const id = S.q.id;
+  mark(id, knows);
+  knows ? sfx.right() : sfx.wrong();
+  if (knows) S.right++;
+  else {
+    if (!S.missed.includes(id)) S.missed.push(id);
+    const c = S.requeued[id] || 0;
+    if (c < 2) { S.requeued[id] = c + 1; S.ids.splice(Math.min(S.ids.length, S.i + 4), 0, id); }
+  }
+  next();
+}
+
+function matchTap(side, id, btn){
+  const q = S.q;
+  if (q.done.includes(id)) return;
+  if (!q.sel || q.sel.side === side) { q.sel = { side, id }; sfx.tap(); renderPlay(); return; }
+  if (q.sel.id === id) {
+    q.done.push(id);
+    const ok = !q.errs.includes(id);
+    q.done.length === q.ids.length ? sfx.right() : sfx.pluck();
+    mark(id, ok); if (ok) S.right++; else if (!S.missed.includes(id)) S.missed.push(id);
+    q.sel = null; renderPlay();
+    if (q.done.length === q.ids.length) setTimeout(() => S && S.q === q && next(), 650);
+  } else {
+    [q.sel.id, id].forEach(x => { if (!q.errs.includes(x)) q.errs.push(x); });
+    const prev = q.sel; q.sel = null; sfx.bump(); renderPlay();
+    document.querySelectorAll(`[data-mid="${CSS.escape(prev.id)}"][data-side="${prev.side}"],[data-mid="${CSS.escape(id)}"][data-side="${side}"]`).forEach(b => b.classList.add("shake"));
+  }
+}
+
+/* ================= sound ================= */
+/* All sounds are made in the browser (Web Audio), so the file needs no audio files and works offline.
+   The 🔊 button switches them on and off; the choice is saved with the progress. */
+let AC = null;
+const soundOn = () => P.prefs.sound !== false;
+function tone(freq, dur = .15, type = "sine", gain = .07, when = 0, to = null){
+  if (!soundOn()) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === "suspended") AC.resume();
+    const t = AC.currentTime + when, o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur * .8);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g).connect(AC.destination); o.start(t); o.stop(t + dur + .03);
+  } catch(e){}
+}
+function rustle(dur = .22, gain = .05){        // soft leaf rustle: filtered noise
+  if (!soundOn()) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === "suspended") AC.resume();
+    const n = Math.floor(AC.sampleRate * dur), buf = AC.createBuffer(1, n, AC.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / n);
+    const src = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+    f.type = "bandpass"; f.frequency.value = 2400; f.Q.value = .8; g.gain.value = gain;
+    src.buffer = buf; src.connect(f).connect(g).connect(AC.destination); src.start();
+  } catch(e){}
+}
+const sfx = {
+  tap(){ tone(520, .07, "triangle", .045); },
+  right(){ tone(1568, .09, "sine", .05, 0, 2093); tone(2093, .12, "sine", .045, .09, 2637); tone(1760, .14, "sine", .04, .2, 2349); },  // little birdsong chirp
+  near(){ tone(784, .16, "triangle", .055); tone(988, .2, "triangle", .045, .1); },
+  wrong(){ tone(330, .22, "sine", .08, 0, 180); },          // gentle low plop
+  flip(){ rustle(.2, .06); },
+  pluck(){ tone(659, .25, "triangle", .07); tone(1319, .18, "sine", .025); },
+  bump(){ tone(150, .14, "sine", .07, 0, 110); },
+  bloom(){ [1047, 1319, 1568, 2093, 1760, 2637].forEach((f, i) => tone(f, .9, "sine", .035, i * .11)); },   // wind chime
+  finish(good){ (good ? [523, 659, 784, 1047] : [440, 523, 587]).forEach((f, i) => tone(f, .32, "triangle", .06, i * .12)); }
+};
+
+/* ================= display ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const de = s => esc(s);   // page language is German
+const hl = s => esc(s).replace(/\[(.+?)\]/g, "<mark>$1</mark>");
+const plain = s => s.replace(/\[(.+?)\]/g, "$1");
+const gapped = s => esc(s).replace(/\[(.+?)\]/, '<span class="gapbox" aria-label="Lücke">&nbsp;…&nbsp;</span>');
+function show(id){ document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === id)); window.scrollTo(0, 0); }
+const actName = id => CONTENT.activities.find(a => a.id === id).name;
+
+const U = CONTENT.ui;
+const t = (key, vals = {}) => U[key].replace(/\{(\w+)\}/g, (_, k) => vals[k] ?? "");
+const en = s => `<span lang="en-GB">${esc(s)}</span>`;
+const plLabel = it => it.pl === "Sg." ? U.noPlural : it.pl === "Pl." ? U.onlyPlural : it.pl;
+
+function fullEntry(it){
+  let h = `<b>${de(it.de)}</b>`;
+  if (it.forms) h += ` <span class="muted">· ${de(it.forms)}</span>`;
+  if (it.note) h += ` <span class="muted">· ${de(it.note)}</span>`;
+  return h;
+}
+
+/* plant drawings: 0 seed · 1 sprout · 2 young plant · 3 bud · 4 flower. Colours come from the Kapitel (--ch). */
+function plantSVG(stage, cls = "plant"){
+  const leaf = (y, side, s = 1) => `<path d="M24 ${y}c${side*5}-7 ${side*14}-8 ${side*19}-3c${-side*6}5 ${-side*14}6 ${-side*19}3z" fill="${side > 0 ? "#5E9A55" : "#79AE63"}" transform="scale(1)" style="transform-origin:24px ${y}px;transform:scale(${s})"/>`;
+  const top = [52, 44, 30, 18, 20][stage];
+  let g = `<ellipse cx="24" cy="57" rx="17" ry="4" fill="#B8946A" opacity=".55"/>`;
+  if (stage === 0) g += `<ellipse cx="24" cy="54" rx="4" ry="2.6" fill="#7A5A36"/><path d="M24 52q1-4 4-5" stroke="#79AE63" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  else {
+    g += `<path d="M24 56C24 ${top + 14} 23 ${top + 6} 24 ${top}" stroke="#4E7D45" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+    g += leaf(stage === 1 ? 47 : 48, 1, stage === 1 ? .6 : 1) + leaf(stage === 1 ? 47 : 44, -1, stage === 1 ? .6 : .95);
+    if (stage >= 2) g += leaf(37, 1, .85);
+    if (stage >= 3) g += leaf(31, -1, .75);
+  }
+  if (stage === 3) g += `<path d="M24 ${top - 9}c5 3 6 9 0 12c-6-3-5-9 0-12z" fill="var(--ch)"/><path d="M20 ${top + 2}q4-4 8 0" stroke="#4E7D45" stroke-width="2" fill="none"/>`;
+  if (stage === 4) {
+    g += `<g transform="translate(24 ${top - 4})">${Array.from({ length: 10 }, (_, k) => `<ellipse cx="0" cy="-9" rx="4.4" ry="9" fill="var(--ch)" transform="rotate(${k * 36})"/>`).join("")}
+      <circle r="6.5" fill="#5B3E1C"/><circle cx="-2" cy="-2" r="2" fill="#8A6A3C"/></g>`;
+  }
+  return `<svg class="${cls}" viewBox="0 0 48 60" aria-hidden="true">${g}</svg>`;
+}
+const stageOf = ids => {
+  const k = ids.filter(known).length, seen = ids.some(id => P.p[id]);
+  if (k === ids.length) return 4;
+  const r = k / ids.length;
+  return r >= .66 ? 3 : r >= .33 ? 2 : (k || seen) ? 1 : 0;
+};
+
+/* small celebrations: petals for a right answer, an opening flower when a whole block is learned */
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+function petals(from){
+  if (!from || calm()) return;
+  const r = from.getBoundingClientRect(), col = getComputedStyle(from).getPropertyValue("--ch").trim() || "#E0901A";
+  for (let i = 0; i < 7; i++) {
+    const p = document.createElement("span"); p.className = "petal";
+    p.style.left = (r.left + r.width * (.2 + Math.random() * .6)) + "px"; p.style.top = (r.top + 10) + "px";
+    p.style.background = i % 3 ? col : "#FFD46B";
+    p.style.setProperty("--dx", (Math.random() * 160 - 80) + "px"); p.style.setProperty("--dy", (-60 - Math.random() * 110) + "px");
+    p.style.setProperty("--r", (Math.random() * 540 - 270) + "deg");
+    document.body.appendChild(p); setTimeout(() => p.remove(), 1300);
+  }
+}
+function effects(from){
+  if (!S) return;
+  if (S.burst) { S.burst = false; petals(from); }
+  if (S.bloom) {
+    setTimeout(sfx.bloom, 350);
+    const b = BATCH[S.bloom]; S.bloom = null;
+    document.querySelectorAll(".toast").forEach(x => x.remove());
+    const d = document.createElement("div"); d.className = "toast"; d.dataset.ch = b.ch; d.setAttribute("role", "status");
+    d.innerHTML = plantSVG(4, "") + `<span>${t("bloomed", { b: esc(b.name) })}</span>`;
+    document.body.appendChild(d); setTimeout(() => d.remove(), 4400);
+  }
+}
+
+const soundBtn = () => `<button class="btn small sound" data-act="sound" aria-pressed="${soundOn()}">${soundOn() ? "🔊 " + esc(U.soundOn) : "🔇 " + esc(U.soundOff)}</button>`;
+let firstHome = true;
+function renderHome(){
+  const allIds = ITEMS.map(i => i.id), k = allIds.filter(known).length;
+  const weakN = ITEMS.filter(i => isWeak(i.id)).length;
+  const pool = poolIds();
+  const [kicker, title] = CONTENT.title.includes(" · ") ? CONTENT.title.split(" · ") : ["", CONTENT.title];
+  const step = s => { const m = s.match(/^(\d+) · (.+)$/); return m ? `<span class="num" aria-hidden="true">${m[1]}</span>${esc(m[2])}` : esc(s); };
+  let i = 0;
+  let h = `<div class="head reveal" style="--i:${i++}"><div>${kicker ? `<p class="kicker">${esc(kicker)}</p>` : ""}<h1>${esc(title)}</h1>
+      <p class="sub">${esc(CONTENT.subtitle)} · ${t("words", { n: ITEMS.length })}</p><p class="row" style="margin:var(--s3) 0 0">${soundBtn()}</p></div>
+    <div class="total">${t("known", { k, n: ITEMS.length })}<small>${t("knownRule", { n: CONTENT.knownAt })}</small></div></div>
+    <details class="route reveal" style="--i:${i++}"><summary>${esc(U.route)}</summary><ol>${CONTENT.route.map(r => `<li>${r}</li>`).join("")}</ol></details>
+    <h2 class="reveal" style="--i:${i++}">${step(U.step1)}</h2>`;
+  CONTENT.chapters.forEach(ch => {
+    h += `<div class="chapter" data-ch="${ch.id}"><h3 class="reveal" style="--i:${i++}">${plantSVG(4, "")}${esc(ch.name)} <span>${esc(ch.theme)}</span></h3><div class="batches">`;
+    ch.batches.forEach(b => {
+      const ids = BATCH[b.id].ids, kn = ids.filter(known).length;
+      const on = !P.prefs.weak && P.prefs.sel.includes(b.id);
+      h += `<button class="batch reveal" style="--i:${i++}" data-act="toggle" data-b="${b.id}" aria-pressed="${on}">${plantSVG(stageOf(ids))}
+        <span class="txt"><b>${esc(b.name)}</b><small>${t("batchKnown", { k: kn, n: ids.length })}</small><span class="bar" aria-hidden="true"><i style="width:${Math.round(kn / ids.length * 100)}%"></i></span></span>
+        <span class="tick" aria-hidden="true"></span></button>`;
+    });
+    h += `</div></div>`;
+  });
+  h += `<div class="quick row">
+      ${CONTENT.chapters.map(ch => `<button class="btn small" data-ch="${ch.id}" data-act="sel" data-v="${ch.id}"><span class="dot" aria-hidden="true"></span>${t("wholeChapter", { ch: esc(ch.name) })}</button>`).join("")}
+      <button class="btn small" data-act="sel" data-v="all">${esc(U.everything)}</button>
+      <button class="btn small" data-act="sel" data-v="none">${esc(U.none)}</button>
+      <button class="btn small" data-act="weak" aria-pressed="${P.prefs.weak}" ${weakN ? "" : "disabled"}>${t("weak", { n: weakN })}</button>
+    </div>
+    <p class="pool">${P.prefs.weak ? t("poolWeak", { n: pool.length }) : t("poolSel", { n: pool.length })}</p>
+    <h2>${step(U.step2)}</h2>
+    <div class="settings">
+      <div class="seg" role="group" aria-label="${esc(U.round)}"><span>${esc(U.round)}</span>${CONTENT.roundSizes.map(n => `<button class="btn small" data-act="size" data-v="${n}" aria-pressed="${P.prefs.size === n}">${n || esc(U.all)}</button>`).join("")}</div>
+      <div class="seg" role="group" aria-label="${esc(U.direction)}"><span>${esc(U.direction)}</span>
+        <button class="btn small" data-act="dir" data-v="de" aria-pressed="${P.prefs.dir === "de"}">${esc(U.dirDe)}</button>
+        <button class="btn small" data-act="dir" data-v="en" aria-pressed="${P.prefs.dir === "en"}">${esc(U.dirEn)}</button>
+        <button class="btn small" data-act="dir" data-v="mix" aria-pressed="${P.prefs.dir === "mix"}">${esc(U.dirMix)}</button></div>
+    </div>
+    <div class="acts">`;
+  const tints = ["#FFE2A0", "#DCEFC9", "#FAD7CB", "#DCE6F6"];
+  CONTENT.activities.forEach((a, j) => {
+    const n = eligible(a.id).length, min = a.id === "match" ? 2 : 1;
+    h += `<button class="act reveal" style="--i:${i++};--bg:${tints[j % tints.length]}" data-act="start" data-v="${a.id}" ${n >= min ? "" : "disabled"}>
+      <span class="ico" aria-hidden="true">${a.icon || "🌱"}</span><b>${esc(a.name)}</b><span class="d">${esc(a.desc)}</span>
+      <em>${n >= min ? (n === 1 ? esc(U.availableOne) : t("available", { n })) : esc(a.id === "art" ? U.noNouns : a.id === "forms" ? U.noVerbs : U.chooseFirst)}</em></button>`;
+  });
+  h += `</div>
+    <div class="foot"><span>${esc(U.saved)}</span><button class="btn small" data-act="reset">${esc(U.reset)}</button></div>`;
+  const home = $("#home");
+  home.classList.toggle("intro", firstHome);
+  home.innerHTML = h;
+  if (firstHome) { firstHome = false; setTimeout(() => home.classList.remove("intro"), 2200); }
+}
+
+function renderPlay(){
+  const act = S.act, total = S.ids.length;
+  const done = act === "match" ? S.i + S.q.done.length : S.i;
+  const it = act === "match" ? BY[S.q.ids[0]] : BY[S.q.id];
+  const el = $("#play"); el.dataset.ch = it.ch;
+  let h = `<div class="top"><span class="row"><button class="btn small" data-act="home">${esc(U.menu)}</button>${soundBtn()}</span>
+    <span class="title">${esc(actName(act))}</span><span class="muted">${Math.min(done + (act === "match" ? 0 : 1), total)} / ${total} · ✓ ${S.right}</span></div>
+    <div class="progress" aria-hidden="true"><i style="width:${Math.round(done / total * 100)}%"></i></div>
+    <div class="card">${plantSVG(4, "bloom")}`;
+  h += act === "match" ? "" : `<span class="tag">${esc(BATCH[it.batch].chName)} · ${esc(BATCH[it.batch].name)}</span>`;
+  h += ({ flash: viewFlash, mc: viewMC, ctx: viewCtx, sense: viewSense, type: viewType, art: viewArt, gap: viewGap, match: viewMatch, forms: viewForms })[act](it);
+  h += `</div>`;
+  el.innerHTML = h;
+  const inp = el.querySelector("input.ans:not([disabled])"); if (inp) inp.focus({ preventScroll: true });
+  const nb = el.querySelector('[data-act="next"]'); if (nb && !inp) nb.focus({ preventScroll: true });
+  effects(el.querySelector(".fb.ok, .fb.near") || el.querySelector(".card"));
+}
+
+const nextBtn = () => `<div class="nextrow"><button class="btn primary" data-act="next">${esc(U.next)}</button></div>`;
+const exLine = it => it.ex ? `<p class="ex">${hl(it.ex)}</p>` : "";
+const verdict = ok => esc(ok === "ok" ? U.right : ok === "near" ? U.near : U.wrong);
+
+function viewFlash(it){
+  const q = S.q, front = q.dir === "de"
+    ? `<p class="prompt">${de(it.head)}</p>${it.noun && it.pl ? `<p class="meta">${esc(U.plural)}: ${de(plLabel(it))}</p>` : ""}`
+    : `<p class="prompt en">${en(it.en)}</p>`;
+  let h = front;
+  if (!q.flipped) return h + `<div class="nextrow"><button class="btn primary" data-act="flip">${esc(U.show)}</button></div><p class="hint">${esc(U.flashHint)}</p>`;
+  h += `<div class="flip">${q.dir === "de" ? `<p class="prompt en" style="margin-top:0">${en(it.en)}</p>` : `<p class="prompt" style="margin-top:0">${de(it.head)}</p>`}
+    <p class="meta">${fullEntry(it)}</p>${it.ex ? `<p class="sentence">${hl(it.ex)}</p>` : ""}</div>
+    <div class="big2"><button class="opt" data-act="again">${esc(U.again)} <kbd>1</kbd></button><button class="opt" data-act="know">${esc(U.knew)} <kbd>2</kbd></button></div>`;
+  return h;
+}
+
+function optList(ids, label){
+  const q = S.q;
+  return `<div class="opts">${ids.map((id, i) => {
+    let cls = "";
+    if (q.picked !== null) { if (id === q.id) cls = "right"; else if (id === q.picked) cls = "wrong"; }
+    return `<button class="opt ${cls}" data-act="pick" data-v="${esc(id)}" ${q.picked !== null ? "disabled" : ""}><kbd>${i + 1}</kbd><span>${label(BY[id])}</span></button>`;
+  }).join("")}</div>`;
+}
+function feedback(ok, it, extra = ""){
+  return `<div class="fb ${ok}"><strong>${verdict(ok)}</strong>${extra}
+    <p>${fullEntry(it)} = ${en(it.en)}</p>${exLine(it)}</div>${nextBtn()}`;
+}
+
+function viewMC(it){
+  const q = S.q, toEn = q.dir === "de";
+  let h = toEn ? `<p class="prompt">${de(it.head)}</p><p class="meta">${esc(U.whatMeans)}</p>`
+               : `<p class="prompt en">${en(it.en)}</p><p class="meta">${esc(U.whichGerman)}</p>`;
+  h += optList(q.opts, o => toEn ? en(o.en) : de(o.head));
+  if (q.picked !== null) h += feedback(q.picked === it.id ? "ok" : "no", it);
+  return h;
+}
+
+function viewCtx(it){
+  const q = S.q;
+  let h = `<p class="sentence">${hl(it.ex)}</p><p class="meta">${esc(U.ctxQ)}</p>`;
+  h += optList(q.opts, o => en(o.en));
+  if (q.picked !== null) h += feedback(q.picked === it.id ? "ok" : "no", it);
+  return h;
+}
+
+function viewSense(it){
+  const q = S.q, s = q.showBad ? it.bad : it.ex;
+  let h = `<p class="sentence">${hl(s)}</p><p class="meta">${esc(U.senseQ)}</p>
+    <div class="big2">`;
+  [["yes", U.senseYes], ["no", U.senseNo]].forEach(([v, l]) => {
+    let cls = "";
+    if (q.picked !== null) { const correct = q.showBad ? "no" : "yes"; if (v === correct) cls = "right"; else if (v === q.picked) cls = "wrong"; }
+    h += `<button class="opt ${cls}" data-act="pick" data-v="${v}" ${q.picked !== null ? "disabled" : ""}>${esc(l)} <kbd>${v === "yes" ? 1 : 2}</kbd></button>`;
+  });
+  h += `</div>`;
+  if (q.picked !== null) {
+    const ok = (q.picked === "yes") === !q.showBad;
+    h += `<div class="fb ${ok ? "ok" : "no"}"><strong>${verdict(ok ? "ok" : "no")}</strong>
+      <p>${fullEntry(it)} = ${en(it.en)}</p>
+      <p>${esc(q.showBad ? U.senseBad : U.senseGood)}</p>${exLine(it)}</div>${nextBtn()}`;
+  }
+  return h;
+}
+
+function keysRow(){ return `<div class="keys" aria-label="${esc(U.keys)}">${["ä","ö","ü","ß","Ä","Ö","Ü"].map(c => `<button type="button" data-act="ins" data-v="${c}" aria-label="${esc(t("insert", { c }))}">${c}</button>`).join("")}</div>`; }
+const inputEl = (id, ph = "") => `<input class="ans" id="${id}" spellcheck="false" autocapitalize="off" autocorrect="off"${ph ? ` placeholder="${esc(ph)}"` : ""}>`;
+
+function viewType(it){
+  const q = S.q;
+  const showNote = it.note && /^[+=]/.test(it.note);
+  let h = `<p class="prompt en">${en(it.en)}</p><p class="meta">${it.noun ? U.typeNoun : esc(U.typeOther)}${showNote ? ` (${de(it.note)})` : ""}</p>`;
+  if (q.result === null) {
+    return h + `<form class="answer" data-form="type" autocomplete="off"><label for="a1">${esc(U.yourAnswer)}</label>
+      ${inputEl("a1")}
+      <button class="btn primary" type="submit">${esc(U.check)}</button></form>${keysRow()}
+      <div class="nextrow"><button class="btn small" data-act="skip">${esc(U.solution)}</button></div>`;
+  }
+  let extra = q.given ? `<p>${esc(U.youWrote)} ${de(q.given)}</p>` : "";
+  if (q.note === "article") extra += `<p>${t("wrongArticle", { a: esc(it.art) })}</p>`;
+  if (q.note === "noart") extra += `<p>${t("noArticle", { a: esc(it.art) })}</p>`;
+  if (q.note === "capital") extra += `<p>${esc(U.capital)}</p>`;
+  if (q.result === "near") extra += `<p>${esc(U.umlaut)}</p>`;
+  return h + feedback(q.result === "right" ? "ok" : q.result === "near" ? "near" : "no", it, extra);
+}
+
+function viewArt(it){
+  const q = S.q;
+  let h = `<p class="prompt">${de(it.word)}</p><p class="meta">${en(it.en)}</p><div class="big3">`;
+  ["der","die","das"].forEach((a, i) => {
+    let cls = "";
+    if (q.picked !== null) { if (a === it.art) cls = "right"; else if (a === q.picked) cls = "wrong"; }
+    h += `<button class="opt ${cls}" data-act="pick" data-v="${a}" ${q.picked !== null ? "disabled" : ""}>${a} <kbd>${i + 1}</kbd></button>`;
+  });
+  h += `</div>`;
+  if (q.picked !== null) h += `<div class="fb ${q.picked === it.art ? "ok" : "no"}"><strong>${verdict(q.picked === it.art ? "ok" : "no")}</strong>
+      <p><b>${esc(it.art)} ${esc(it.word)}</b> · ${esc(U.plural)}: ${de(plLabel(it))}</p>${exLine(it)}</div>${nextBtn()}`;
+  return h;
+}
+
+function viewGap(it){
+  const q = S.q, tg = gapTarget(it);
+  let h = `<p class="sentence">${gapped(it.ex)}</p><p class="meta">${esc(U.meaning)}: <b>${en(it.en)}</b>${q.hint ? ` · ${esc(U.startsWith)} <b>${esc(tg.slice(0, Math.max(2, Math.ceil(tg.length / 3))))}…</b>` : ""}</p>`;
+  if (q.result === null) {
+    return h + `<form class="answer" data-form="gap" autocomplete="off"><label for="a1">${esc(U.gapLabel)}</label>
+      ${inputEl("a1")}
+      <button class="btn primary" type="submit">${esc(U.check)}</button></form>${keysRow()}
+      <div class="nextrow">${q.hint ? "" : `<button class="btn small" data-act="hint">${esc(U.hint)}</button>`}<button class="btn small" data-act="skip">${esc(U.solution)}</button></div>`;
+  }
+  const extra = `${q.given ? `<p>${esc(U.youWrote)} ${de(q.given)}</p>` : ""}<p>${esc(U.answer)}: <b>${esc(tg)}</b></p>${q.result === "near" ? `<p>${esc(U.umlaut)}</p>` : ""}`;
+  return h + feedback(q.result === "right" ? "ok" : q.result === "near" ? "near" : "no", it, extra);
+}
+
+function viewForms(it){
+  const q = S.q, [p1, p2, pron] = splitForms(it);
+  let h = `<p class="prompt">${de(it.head)}</p><p class="meta">${en(it.en)} · ${U.formsQ}</p>`;
+  if (q.result === null) {
+    return h + `<form class="answer" data-form="forms" autocomplete="off">
+      <label for="a1">${esc(U.present)}</label><span class="pre">${esc(pron)}</span>
+      ${inputEl("a1", "…")}
+      <label for="a2">${esc(U.perfekt)}</label><span class="pre">${esc(pron)}</span>
+      ${inputEl("a2", "hat / ist …")}
+      <button class="btn primary" type="submit">${esc(U.check)}</button></form>${keysRow()}
+      <div class="nextrow"><button class="btn small" data-act="skip">${esc(U.solution)}</button></div>`;
+  }
+  const mk = r => r === "right" ? "✓" : r === "near" ? "≈" : "✗";
+  const extra = `<p>${mk(q.r1)} ${de(pron + " " + p1)}${q.r1 === "wrong" && q.given[0] ? ` <span class="muted">(${esc(U.you)}: ${de(q.given[0])})</span>` : ""}</p>
+    <p>${mk(q.r2)} ${de(pron + " " + p2)}${q.r2 === "wrong" && q.given[1] ? ` <span class="muted">(${esc(U.you)}: ${de(q.given[1])})</span>` : ""}</p>`;
+  return h + feedback(q.result === "right" ? "ok" : q.result === "near" ? "near" : "no", it, extra);
+}
+
+function viewMatch(){
+  const q = S.q, secs = Math.floor((Date.now() - q.t0) / 1000);
+  const btn = (side, id) => {
+    const o = BY[id], cls = [q.done.includes(id) ? "done" : "", q.sel && q.sel.side === side && q.sel.id === id ? "sel" : ""].join(" ");
+    return `<button class="opt ${cls}" data-act="m" data-side="${side}" data-mid="${esc(id)}" ${q.done.includes(id) ? 'disabled aria-hidden="true"' : ""} ${side === "r" ? 'lang="en-GB"' : ""}>${side === "l" ? esc(o.head) : esc(o.en)}</button>`;
+  };
+  return `<div class="row" style="justify-content:space-between"><span class="tag">${esc(U.matchQ)}</span><span class="clock" id="clock">⏱ ${secs}s</span></div>
+    <div class="match"><div class="col">${q.left.map(id => btn("l", id)).join("")}</div><div class="col">${q.right.map(id => btn("r", id)).join("")}</div></div>
+    ${q.done.length === q.ids.length ? `<div class="fb ok"><strong>${t("matchDone", { n: secs })}</strong></div>` : ""}`;
+}
+
+function renderEnd(){
+  const total = S.act === "flash" ? new Set(S.ids).size : S.ids.length;
+  const right = S.act === "flash" ? total - S.missed.length : S.right;
+  const pct = Math.round(right / total * 100);
+  let h = `<div class="card" data-ch="${BY[S.ids[0]].ch}"><span class="tag">${esc(actName(S.act))} · ${esc(U.roundDone)}</span>
+    ${plantSVG(pct >= 90 ? 4 : pct >= 60 ? 3 : pct >= 30 ? 2 : 1, "endflower")}<p class="score">${right} / ${total}</p><p class="meta">${esc(pct >= 90 ? U.end90 : pct >= 60 ? U.end60 : U.endLow)}</p>`;
+  if (S.missed.length) {
+    h += `<h2 style="margin-top:1rem">${esc(U.practise)}</h2><ul class="missed">${S.missed.map(id => `<li><b>${esc(BY[id].de)}</b>${en(BY[id].en)}</li>`).join("")}</ul>`;
+  }
+  h += `<div class="row" style="margin-top:1rem">${S.missed.length >= (S.act === "match" ? 2 : 1) ? `<button class="btn primary" data-act="retry">${S.missed.length === 1 ? esc(U.practiseOne) : t("practiseN", { n: S.missed.length })}</button>` : ""}
+    <button class="btn" data-act="again-round">${esc(U.newRound)}</button><button class="btn" data-act="home">${esc(U.otherAct)}</button></div></div>`;
+  $("#end").innerHTML = h;
+  if (pct >= 90) S.burst = true;
+  setTimeout(() => sfx.finish(pct >= 60), 150);
+  effects($("#end .card"));
+}
+
+/* ================= events ================= */
+let lastInput = null;
+document.addEventListener("focusin", e => { if (e.target.matches("input.ans")) lastInput = e.target; });
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]"); if (!b || b.disabled) return;
+  const v = b.dataset.v;
+  const A = {
+    toggle(){ sfx.tap(); if (P.prefs.weak) { P.prefs.weak = false; P.prefs.sel = []; } const s = new Set(P.prefs.sel); s.has(b.dataset.b) ? s.delete(b.dataset.b) : s.add(b.dataset.b); P.prefs.sel = [...s]; save(); renderHome(); },
+    sel(){ P.prefs.weak = false; P.prefs.sel = v === "none" ? [] : Object.keys(BATCH).filter(id => v === "all" || BATCH[id].ch === v); save(); renderHome(); },
+    weak(){ P.prefs.weak = !P.prefs.weak; save(); renderHome(); },
+    size(){ P.prefs.size = +v; save(); renderHome(); },
+    dir(){ P.prefs.dir = v; save(); renderHome(); },
+    start(){ startRound(v); },
+    home(){ S = null; show("home"); renderHome(); },
+    reset(){ if (confirm(CONTENT.ui.resetConfirm)) { P.p = {}; save(); renderHome(); } },
+    flip(){ S.q.flipped = true; sfx.flip(); renderPlay(); },
+    sound(){ P.prefs.sound = !soundOn(); save(); if (soundOn()) sfx.right(); S && $("#play").classList.contains("active") ? renderPlay() : renderHome(); },
+    again(){ flash(false); }, know(){ flash(true); },
+    pick(){ pick(v); }, next(){ next(); },
+    hint(){ S.q.hint = true; renderPlay(); },
+    skip(){ S.q.skipped = true; if (S.act === "forms") { S.q.r1 = S.q.r2 = "wrong"; S.q.given = ["", ""]; } else S.q.given = ""; S.q.result = "wrong"; finishQuestion(false); renderPlay(); },
+    ins(){ const i = lastInput || document.querySelector("input.ans"); if (!i) return; const s = i.selectionStart ?? i.value.length, en = i.selectionEnd ?? s;
+           i.value = i.value.slice(0, s) + v + i.value.slice(en); i.focus(); i.setSelectionRange(s + 1, s + 1); },
+    m(){ matchTap(b.dataset.side, b.dataset.mid, b); },
+    retry(){ startRound(S.act, S.missed.slice()); },
+    "again-round"(){ startRound(S.act); }
+  };
+  A[b.dataset.act]?.();
+});
+document.addEventListener("pointerdown", e => { if (e.target.closest('[data-act="ins"]')) e.preventDefault(); });   // keep the cursor in the input
+document.addEventListener("submit", e => {
+  e.preventDefault();
+  const f = e.target.dataset.form, a = $("#a1")?.value || "", b = $("#a2")?.value || "";
+  if (f === "type") answerType(a); if (f === "gap") answerGap(a); if (f === "forms") answerForms(a, b);
+});
+addEventListener("keydown", e => {
+  if (!S || !$("#play").classList.contains("active")) return;
+  if (e.target.closest("input, textarea")) return;
+  const k = e.key;
+  if (S.act === "flash") {
+    if (!S.q.flipped && (k === "Enter" || k === " ")) { e.preventDefault(); S.q.flipped = true; sfx.flip(); renderPlay(); return; }
+    if (S.q.flipped && k === "1") return flash(false);
+    if (S.q.flipped && k === "2") return flash(true);
+    return;
+  }
+  const answered = S.q && (S.q.picked !== null && S.q.picked !== undefined || (S.q.result !== null && S.q.result !== undefined));
+  if (answered && k === "Enter" && S.act !== "match") { e.preventDefault(); next(); return; }
+  if (!answered && /^[1-4]$/.test(k)) {
+    const opts = document.querySelectorAll('#play [data-act="pick"]'); const o = opts[+k - 1]; if (o) o.click();
+  }
+  if (k === "Escape") { S = null; show("home"); renderHome(); }
+});
+setInterval(() => { const c = $("#clock"); if (c && S && S.act === "match") c.textContent = `⏱ ${Math.floor((Date.now() - S.q.t0) / 1000)}s`; }, 1000);
+document.addEventListener("visibilitychange", () => { if (document.hidden) save(); });
+
+renderHome();
+</script>
+</body>
+</html>

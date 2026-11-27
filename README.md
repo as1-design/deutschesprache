@@ -4,6 +4,13 @@ A small, growing collection of self-contained, single-file HTML tools for German
 
 🔗 **Live site:** https://as1-design.github.io/deutschesprache/
 
+
+## Using these tools
+
+All the tools are free to use in your classes. They are licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/): you may share and adapt them as long as you credit Class of Coffee, do not use them commercially, and share any adapted versions under the same licence. The licence covers only Class of Coffee's own work; coursebooks, songs and other works mentioned in the tools belong to their own authors. See [LICENSE.md](LICENSE.md) for details.
+
+Please link to the tools here rather than uploading copies elsewhere, so that everyone always gets the latest version.
+
 ---
 
 ## About

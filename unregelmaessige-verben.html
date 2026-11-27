@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Unregelmäßige Verben — in neunzehn Szenen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ground:#251C33;
+  --surface:#2E2440;
+  --surface-2:#392D4C;
+  --text:#F1E7DA;
+  --muted:#A99BBC;
+  --line:#4A3C60;
+  --sein:#4FD6C0;
+  --focus:#FFD166;
+  --display:'Bricolage Grotesque','Trebuchet MS',system-ui,sans-serif;
+  --body:'Literata',Georgia,'Times New Roman',serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 74px);-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--ground);color:var(--text);
+  font-family:var(--body);font-size:18px;line-height:1.72;
+  font-synthesis-weight:none;
+}
+:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:3px}
+
+.wrap{max-width:860px;margin:0 auto;padding:0 22px}
+
+/* ---------- hero ---------- */
+.hero{padding:58px 0 30px}
+.hero h1{
+  font-family:var(--display);font-weight:800;
+  font-size:clamp(2.1rem,7.2vw,3.6rem);line-height:1.02;
+  letter-spacing:-.022em;margin:0 0 16px;max-width:15ch;
+}
+.hero .lede{
+  font-size:1.05rem;color:var(--muted);max-width:56ch;margin:0 0 6px;line-height:1.65;
+}
+.hero .lede b{color:var(--text);font-weight:600}
+
+.grid{
+  display:grid;gap:9px;margin:30px 0 8px;
+  grid-template-columns:repeat(auto-fill,minmax(128px,1fr));
+}
+.tri{
+  display:block;text-align:left;cursor:pointer;
+  background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--c);
+  border-radius:5px;padding:11px 12px 10px;color:inherit;font:inherit;
+  text-decoration:none;
+}
+.tri:hover,.tri:focus-visible{background:var(--surface-2)}
+.tri .vv{
+  font-family:var(--display);font-weight:800;font-size:1.22rem;
+  letter-spacing:-.01em;color:var(--c);line-height:1.12;display:block;
+}
+.tri .vv span{color:var(--muted);font-weight:400;margin:0 .12em}
+.tri .nm{
+  display:block;font-size:.78rem;line-height:1.35;color:var(--muted);
+  margin-top:5px;font-family:var(--display);font-weight:400;
+}
+.tri.is-done .nm::after{content:' ✓';color:var(--sein)}
+
+/* ---------- controls ---------- */
+.bar{
+  position:sticky;top:0;z-index:20;
+  background:rgba(37,28,51,.93);backdrop-filter:blur(9px);
+  border-bottom:1px solid var(--line);
+  padding-top:env(safe-area-inset-top,0px);
+}
+.bar-in{
+  max-width:860px;margin:0 auto;padding:10px 22px;
+  display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+}
+.tgl,#q{
+  font-family:var(--display);font-size:.84rem;font-weight:600;
+  background:var(--surface);color:var(--muted);
+  border:1px solid var(--line);border-radius:999px;
+  padding:7px 14px;cursor:pointer;line-height:1.3;
+}
+.tgl:hover{color:var(--text)}
+.tgl[aria-pressed="true"]{background:var(--focus);color:#2A2035;border-color:var(--focus)}
+#q{
+  flex:1 1 150px;min-width:120px;cursor:text;font-weight:400;
+  font-family:var(--body);color:var(--text);
+}
+#q::placeholder{color:var(--muted)}
+
+/* ---------- family sections ---------- */
+.fam{padding:46px 0 10px;border-top:1px solid var(--line);margin-top:34px}
+.fam:first-of-type{border-top:0;margin-top:0}
+.fam-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.fam-vv{
+  font-family:var(--display);font-weight:800;
+  font-size:clamp(1.5rem,5vw,2.05rem);letter-spacing:-.015em;
+  color:var(--c);line-height:1;white-space:nowrap;
+}
+.fam-vv span{color:var(--line);font-weight:400;margin:0 .1em}
+.fam-title{font-family:var(--display);font-weight:600;font-size:1.05rem;color:var(--text)}
+.rule{
+  font-size:.92rem;color:var(--muted);margin:0 0 22px;max-width:62ch;line-height:1.6;
+}
+.rule em{font-style:normal;color:var(--text);font-weight:600}
+
+.scene{max-width:64ch;margin:0 0 20px;font-size:1.06rem;line-height:1.95}
+.scene b{font-weight:600;color:var(--text);white-space:nowrap}
+.scene b.s{color:var(--sein)}
+.scene i{
+  font-style:italic;font-weight:400;color:var(--muted);font-size:.9em;
+}
+.scene .sep{color:var(--line)}
+
+/* cloze */
+body.cloze .scene b.p{
+  color:transparent;background:var(--c);opacity:.3;border-radius:3px;
+  cursor:pointer;box-shadow:0 0 0 1px var(--c) inset;
+}
+body.cloze .scene b.p.open{color:var(--text);background:none;opacity:1;box-shadow:none}
+body.hidetr .scene i{display:none}
+
+/* forms table */
+details{margin:0 0 6px;max-width:64ch}
+summary{
+  font-family:var(--display);font-size:.84rem;font-weight:600;color:var(--muted);
+  cursor:pointer;padding:7px 0;list-style:none;
+}
+summary::-webkit-details-marker{display:none}
+summary::before{content:'▸ ';color:var(--c)}
+details[open] summary::before{content:'▾ '}
+summary:hover{color:var(--text)}
+table{border-collapse:collapse;width:100%;font-size:.86rem;margin:4px 0 16px;line-height:1.5}
+th{
+  text-align:left;font-family:var(--display);font-weight:600;font-size:.76rem;
+  color:var(--muted);padding:5px 9px 5px 0;border-bottom:1px solid var(--line);font-variant:normal;
+}
+td{padding:6px 9px 6px 0;border-bottom:1px solid rgba(74,60,96,.45);vertical-align:top}
+td.inf{font-weight:600;white-space:nowrap}
+td.pp{color:var(--c);font-weight:600;white-space:nowrap}
+td.en{color:var(--muted);font-style:italic}
+td .aux{color:var(--sein);font-weight:600}
+tr.hit td{background:rgba(255,209,102,.13)}
+
+.done{
+  font-family:var(--display);font-size:.8rem;font-weight:600;
+  background:none;border:1px solid var(--line);color:var(--muted);
+  border-radius:999px;padding:6px 13px;cursor:pointer;margin-bottom:8px;
+}
+.done[aria-pressed="true"]{border-color:var(--sein);color:var(--sein)}
+
+footer{
+  border-top:1px solid var(--line);margin-top:54px;padding:28px 0 46px;
+  color:var(--muted);font-size:.84rem;line-height:1.7;
+}
+footer p{margin:0 0 6px;max-width:58ch}
+
+@media (max-width:520px){
+  body{font-size:17px}
+  .scene{line-height:1.9}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:7px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .tri{opacity:0;animation:pop .42s ease forwards}
+  @keyframes pop{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="hero">
+    <h1>Unregelmäßige Verben, in neunzehn Szenen</h1>
+    <p class="lede">183 Verben. Aber nur zehn Vokalmuster — und das Muster macht die halbe Arbeit. <b>Tippe ein Muster an.</b></p>
+    <nav class="grid" id="grid" aria-label="Vokalmuster"></nav>
+  </header>
+</div>
+
+<div class="bar">
+  <div class="bar-in">
+    <input id="q" type="search" placeholder="Verb suchen…" aria-label="Verb suchen">
+    <button class="tgl" id="t-tr" aria-pressed="false">Übersetzung aus</button>
+    <button class="tgl" id="t-cl" aria-pressed="false">Lückentext</button>
+  </div>
+</div>
+
+<main class="wrap" id="main"></main>
+
+<div class="wrap">
+  <footer>
+    <p>Im Lückentext sind die Partizipien verdeckt — tippe ein Wort an, um es aufzudecken.</p>
+    <p><span style="color:var(--sein)">Türkis</span> markiert die Verben mit <i>sein</i>.</p>
+    <p>Class of Coffee – with AI assistance</p>
+  </footer>
+</div>
+
+<script>
+const F = [
+{
+ c:'#F2A93B', vv:['ei','ie','ie'], title:'Der Brief, der nie ankam',
+ rule:'Endet der Stamm auf <em>b, f, g, n, h, s</em> — ein weicher Auslaut — wird aus <em>ei</em> ein langes <em>ie</em>, und es bleibt <em>ie</em>.',
+ scene:`Der Arzt <b>schreibt</b> <i>(writes)</i> — <b>schrieb</b>, hat <b class="p">geschrieben</b>. Er <b>verschreibt</b> mir Tabletten <i>(prescribes)</i> — <b>verschrieb</b>, hat <b class="p">verschrieben</b>. Auf dem Zettel <b>beschreibt</b> er meine Symptome <i>(describes)</i> — <b>beschrieb</b>, hat <b class="p">beschrieben</b>, und <b>unterschreibt</b> <i>(signs)</i> — <b>unterschrieb</b>, hat <b class="p">unterschrieben</b>. Die Sonne <b>scheint</b> ins Wartezimmer <i>(shines)</i> — <b>schien</b>, hat <b class="p">geschienen</b>. Ich <b>bleibe</b> sitzen <i>(stay)</i> — <b>blieb</b>, <b class="s">bin</b> <b class="p">geblieben</b>. Niemand spricht; alle <b>schweigen</b> <i>(say nothing)</i> — <b>schwiegen</b>, haben <b class="p">geschwiegen</b>. Eine Frau <b>leiht</b> mir einen Stift <i>(lends)</i> — <b>lieh</b>, hat <b class="p">geliehen</b>. Ich <b>beweise</b> nichts <i>(prove)</i> — <b>bewies</b>, habe <b class="p">bewiesen</b>, aber ich <b>überweise</b> die Rechnung <i>(transfer the money)</i> — <b>überwies</b>, habe <b class="p">überwiesen</b>. Später <b>verzeiht</b> sie mir <i>(forgives)</i> — <b>verzieh</b>, hat <b class="p">verziehen</b>.`,
+ v:[['schreiben','','schrieb','geschrieben','h','to write'],
+    ['verschreiben','','verschrieb','verschrieben','h','to prescribe'],
+    ['beschreiben','','beschrieb','beschrieben','h','to describe'],
+    ['unterschreiben','','unterschrieb','unterschrieben','h','to sign'],
+    ['scheinen','','schien','geschienen','h','to shine; to seem'],
+    ['bleiben','','blieb','geblieben','s','to stay'],
+    ['schweigen','','schwieg','geschwiegen','h','to stay silent'],
+    ['leihen','','lieh','geliehen','h','to lend; to borrow'],
+    ['beweisen','','bewies','bewiesen','h','to prove'],
+    ['überweisen','','überwies','überwiesen','h','to transfer (money)'],
+    ['verzeihen','','verzieh','verziehen','h','to forgive']]
+},
+{
+ c:'#F2A93B', vv:['ei','ie','ie'], title:'Der Zug nach Kiel',
+ rule:'Dasselbe Muster, zweiter Teil — und fast alle Präfixe von <em>steigen</em> auf einmal.',
+ scene:`Wir <b>steigen</b> in den Zug <i>(climb, get on)</i> — <b>stiegen</b>, <b class="s">sind</b> <b class="p">gestiegen</b>. Genauer: wir <b>steigen ein</b> <i>(board)</i> — <b>stiegen ein</b>, <b class="s">sind</b> <b class="p">eingestiegen</b>, in Mannheim <b>steigen</b> wir <b>um</b> <i>(change trains)</i> — <b>stiegen um</b>, <b class="s">sind</b> <b class="p">umgestiegen</b>, und in Kiel <b>steigen</b> wir <b>aus</b> <i>(get off)</i> — <b>stiegen aus</b>, <b class="s">sind</b> <b class="p">ausgestiegen</b>. Im Abteil <b>entscheidet</b> ein Paar <i>(decides)</i> — <b>entschied</b>, hat <b class="p">entschieden</b>, sich <b>scheiden</b> zu lassen <i>(to divorce)</i> — <b>schied</b>, <b class="s">ist</b> <b class="p">geschieden</b>. Man <b>unterscheidet</b> kaum ihre Stimmen <i>(tells apart)</i> — <b>unterschied</b>, hat <b class="p">unterschieden</b>. Beide <b>meiden</b> den Blick des anderen <i>(avoid)</i> — <b>mieden</b>, haben <b class="p">gemieden</b>. Ihr Sohn <b>treibt</b> Sport im Gang <i>(does sport)</i> — <b>trieb</b>, hat <b class="p">getrieben</b>, und <b>schreit</b> <i>(screams)</i> — <b>schrie</b>, hat <b class="p">geschrien</b>. Der Schaffner <b>heißt</b> Herr Kiesel <i>(is called)</i> — <b>hieß</b>, hat <b class="p">geheißen</b>.`,
+ v:[['steigen','','stieg','gestiegen','s','to climb, rise'],
+    ['einsteigen','','stieg ein','eingestiegen','s','to get on, board'],
+    ['umsteigen','','stieg um','umgestiegen','s','to change (trains)'],
+    ['aussteigen','','stieg aus','ausgestiegen','s','to get off'],
+    ['entscheiden','','entschied','entschieden','h','to decide'],
+    ['scheiden','','schied','geschieden','s','to separate; to divorce'],
+    ['unterscheiden','','unterschied','unterschieden','h','to distinguish'],
+    ['meiden','','mied','gemieden','h','to avoid'],
+    ['treiben','','trieb','getrieben','h','to drive; to do (sport)'],
+    ['schreien','','schrie','geschrien','h','to shout, scream'],
+    ['heißen','','hieß','geheißen','h','to be called']]
+},
+{
+ c:'#F4705A', vv:['ei','i','i'], title:'Streit in der Küche',
+ rule:'Endet der Stamm auf <em>d, t, ss, ff, ch</em> — ein harter Auslaut — wird aus <em>ei</em> ein kurzes <em>i</em>. Das ist der einzige Unterschied zur Gruppe davor, und er hängt am Konsonanten, nicht am Verb.',
+ scene:`In der Küche <b>streiten</b> die Geschwister <i>(argue)</i> — <b>stritten</b>, haben <b class="p">gestritten</b>. Sie <b>vergleichen</b> ihre Stücke Kuchen <i>(compare)</i> — <b>verglichen</b>, haben <b class="p">verglichen</b>. Anna <b>schneidet</b> noch einmal <i>(cuts)</i> — <b>schnitt</b>, hat <b class="p">geschnitten</b>. Paul <b>greift</b> nach dem größeren <i>(reaches for)</i> — <b>griff</b>, hat <b class="p">gegriffen</b>. Das Papier <b>reißt</b> <i>(tears)</i> — <b>riss</b>, <b class="s">ist</b> <b class="p">gerissen</b>. Er <b>schmeißt</b> den Teller in die Spüle <i>(chucks)</i> — <b>schmiss</b>, hat <b class="p">geschmissen</b>. Der Hund <b>scheißt</b> vor Schreck auf den Boden <i>(shits — vulgar)</i> — <b>schiss</b>, hat <b class="p">geschissen</b>. Niemand <b>leidet</b> wirklich <i>(suffers)</i> — <b>litt</b>, hat <b class="p">gelitten</b>. Am Abend <b>reitet</b> Anna allein aus <i>(rides off)</i> — <b>ritt</b>, <b class="s">ist</b> <b class="p">geritten</b>.`,
+ v:[['streiten','','stritt','gestritten','h','to argue'],
+    ['vergleichen','','verglich','verglichen','h','to compare'],
+    ['schneiden','','schnitt','geschnitten','h','to cut'],
+    ['greifen','','griff','gegriffen','h','to reach, grab'],
+    ['reißen','','riss','gerissen','s/h','to tear'],
+    ['schmeißen','','schmiss','geschmissen','h','to chuck, fling'],
+    ['scheißen','','schiss','geschissen','h','to shit (vulgar)'],
+    ['leiden','','litt','gelitten','h','to suffer'],
+    ['reiten','','ritt','geritten','s','to ride (a horse)']]
+},
+{
+ c:'#58A6F0', vv:['ie','o','o'], title:'Am Flughafen',
+ rule:'Die größte Familie. <em>ie</em> (auch <em>e</em>, <em>ü</em>, <em>au</em>) wird im Präteritum und im Partizip zu <em>o</em> — einmal gelernt, gilt es für über dreißig Verben.',
+ scene:`Wir <b>fliegen</b> nach Oslo <i>(fly)</i> — <b>flogen</b>, <b class="s">sind</b> <b class="p">geflogen</b>. Die Maschine <b>fliegt</b> um sechs <b>ab</b> <i>(takes off)</i> — <b>flog ab</b>, <b class="s">ist</b> <b class="p">abgeflogen</b>. Am Schalter <b>hebe</b> ich Geld <b>ab</b> <i>(withdraw)</i> — <b>hob ab</b>, habe <b class="p">abgehoben</b>. Ich <b>hebe</b> die Hand <i>(raise)</i> — <b>hob</b>, habe <b class="p">gehoben</b>. Ein Koffer <b>biegt</b> sich <i>(bends)</i> — <b>bog</b>, hat <b class="p">gebogen</b>; das Band <b>biegt</b> links <b>ab</b> <i>(turns left)</i> — <b>bog ab</b>, <b class="s">ist</b> <b class="p">abgebogen</b>. Ich <b>schiebe</b> den Wagen durch die Halle <i>(push)</i> — <b>schob</b>, habe <b class="p">geschoben</b>. Draußen <b>friere</b> ich <i>(am freezing)</i> — <b>fror</b>, habe <b class="p">gefroren</b>. Ein Handschuh fällt; ich <b>hebe</b> ihn <b>auf</b> <i>(pick up)</i> — <b>hob auf</b>, habe <b class="p">aufgehoben</b>. Dann <b>verliere</b> ich die Bordkarte <i>(lose)</i> — <b>verlor</b>, habe <b class="p">verloren</b>, und <b>fliehe</b> zur Information <i>(flee)</i> — <b>floh</b>, <b class="s">bin</b> <b class="p">geflohen</b>.`,
+ v:[['fliegen','','flog','geflogen','s','to fly'],
+    ['abfliegen','','flog ab','abgeflogen','s','to take off, depart'],
+    ['abheben','','hob ab','abgehoben','h','to withdraw (money)'],
+    ['heben','','hob','gehoben','h','to lift, raise'],
+    ['aufheben','','hob auf','aufgehoben','h','to pick up; to keep'],
+    ['biegen','','bog','gebogen','h','to bend'],
+    ['abbiegen','','bog ab','abgebogen','s','to turn (a corner)'],
+    ['schieben','','schob','geschoben','h','to push'],
+    ['frieren','','fror','gefroren','h','to freeze, be cold'],
+    ['verlieren','','verlor','verloren','h','to lose'],
+    ['fliehen','','floh','geflohen','s','to flee, escape']]
+},
+{
+ c:'#58A6F0', vv:['ie','o','o'], title:'Der Fluss im Garten',
+ rule:'Dieselbe Regel. Achte auf die Schreibung: langes <em>ie</em> vor <em>ß</em> wird kurzes <em>o</em> vor <em>ss</em> — <em>fließen → floss</em>.',
+ scene:`Der Fluss <b>fließt</b> durch den Garten <i>(flows)</i> — <b>floss</b>, <b class="s">ist</b> <b class="p">geflossen</b>. Ich <b>gieße</b> die Blumen <i>(water)</i> — <b>goss</b>, habe <b class="p">gegossen</b>, und <b>genieße</b> den Abend <i>(enjoy)</i> — <b>genoss</b>, habe <b class="p">genossen</b>. Um zehn <b>schließe</b> ich die Tür <i>(close)</i> — <b>schloss</b>, habe <b class="p">geschlossen</b>; genauer: ich <b>schließe</b> sie <b>ab</b> <i>(lock)</i> — <b>schloss ab</b>, habe <b class="p">abgeschlossen</b>. Wir <b>beschließen</b>, nichts zu sagen <i>(decide)</i> — <b>beschlossen</b>, haben <b class="p">beschlossen</b>, und <b>schließen</b> einen Streit <b>aus</b> <i>(rule out)</i> — <b>schlossen aus</b>, haben <b class="p">ausgeschlossen</b>. Endlich <b>entschließe</b> ich mich <i>(resolve)</i> — <b>entschloss</b>, habe mich <b class="p">entschlossen</b>. Denn er <b>lügt</b> <i>(lies)</i> — <b>log</b>, hat <b class="p">gelogen</b>, und <b>betrügt</b> mich <i>(deceives)</i> — <b>betrog</b>, hat <b class="p">betrogen</b>. Sein Schweigen <b>wiegt</b> schwer <i>(weighs)</i> — <b>wog</b>, hat <b class="p">gewogen</b>.`,
+ v:[['fließen','','floss','geflossen','s','to flow'],
+    ['gießen','','goss','gegossen','h','to pour; to water'],
+    ['genießen','','genoss','genossen','h','to enjoy'],
+    ['schließen','','schloss','geschlossen','h','to close'],
+    ['abschließen','','schloss ab','abgeschlossen','h','to lock; to conclude'],
+    ['beschließen','','beschloss','beschlossen','h','to decide'],
+    ['ausschließen','','schloss aus','ausgeschlossen','h','to rule out, exclude'],
+    ['sich entschließen','','entschloss','entschlossen','h','to resolve, make up one\u2019s mind'],
+    ['lügen','','log','gelogen','h','to lie, tell untruths'],
+    ['betrügen','','betrog','betrogen','h','to deceive, cheat'],
+    ['wiegen','','wog','gewogen','h','to weigh']]
+},
+{
+ c:'#58A6F0', vv:['ie','o','o'], title:'Der Umzug',
+ rule:'<em>ziehen</em> und seine acht Präfixe. Das Partizip verliert das <em>h</em> nicht — <em>gezogen</em>, <em>angezogen</em>, <em>umgezogen</em>.',
+ scene:`Wir <b>ziehen</b> den Schrank durch den Flur <i>(pull)</i> — <b>zogen</b>, haben <b class="p">gezogen</b>, denn wir <b>ziehen um</b> <i>(move house)</i> — <b>zogen um</b>, <b class="s">sind</b> <b class="p">umgezogen</b>. Ich <b>ziehe</b> mir einen Pulli <b>an</b> <i>(put on)</i> — <b>zog an</b>, habe <b class="p">angezogen</b>, und abends <b>ziehe</b> ich ihn wieder <b>aus</b> <i>(take off)</i> — <b>zog aus</b>, habe <b class="p">ausgezogen</b>. Vorher <b>ziehe</b> ich mich <b>um</b> <i>(get changed)</i> — <b>zog mich um</b>, habe mich <b class="p">umgezogen</b>. Meine Mutter hat mich streng <b class="p">erzogen</b> <i>(brought up)</i> — <b>erzog</b>. Sie <b>zieht</b> Ordnung allem anderen <b>vor</b> <i>(prefers)</i> — <b>zog vor</b>, hat <b class="p">vorgezogen</b>, und <b>bezieht</b> sich immer auf Regeln <i>(refers to)</i> — <b>bezog</b>, hat sich <b class="p">bezogen</b>. Sie <b>bietet</b> uns Kaffee <b>an</b> <i>(offers)</i> — <b>bot an</b>, hat <b class="p">angeboten</b>; sie <b>bietet</b> viel <i>(offers)</i> — <b>bot</b>, hat <b class="p">geboten</b>; aber sie <b>verbietet</b> Wein <i>(forbids)</i> — <b>verbot</b>, hat <b class="p">verboten</b>. Mein Bruder <b>schwört</b>, nichts zu trinken <i>(swears)</i> — <b>schwor</b>, hat <b class="p">geschworen</b> — und <b>säuft</b> dann doch <i>(boozes)</i> — <b>soff</b>, hat <b class="p">gesoffen</b>.`,
+ v:[['ziehen','','zog','gezogen','h','to pull'],
+    ['umziehen','','zog um','umgezogen','s','to move house'],
+    ['sich umziehen','','zog sich um','umgezogen','h','to get changed'],
+    ['anziehen','','zog an','angezogen','h','to put on (clothes)'],
+    ['ausziehen','','zog aus','ausgezogen','h','to take off; to move out'],
+    ['erziehen','','erzog','erzogen','h','to bring up, raise'],
+    ['vorziehen','','zog vor','vorgezogen','h','to prefer'],
+    ['sich beziehen auf','','bezog','bezogen','h','to refer to'],
+    ['bieten','','bot','geboten','h','to offer'],
+    ['anbieten','','bot an','angeboten','h','to offer'],
+    ['verbieten','','verbot','verboten','h','to forbid, ban'],
+    ['schwören','','schwor','geschworen','h','to swear (an oath)'],
+    ['saufen','er säuft','soff','gesoffen','h','to booze; to drink (animals)']]
+},
+{
+ c:'#4FD6C0', vv:['i','a','u'], title:'Das sinkende Schiff',
+ rule:'Nasal oder <em>-nd-</em> im Stamm: <em>i</em> → <em>a</em> → <em>u</em>. Der einzige Stolperstein ist <em>gewinnen/beginnen/schwimmen</em>, die trotz des <em>n</em> zur <em>o</em>-Gruppe gehören.',
+ scene:`Das Schiff <b>sinkt</b> <i>(sinks)</i> — <b>sank</b>, <b class="s">ist</b> <b class="p">gesunken</b>. Die Kapelle <b>singt</b> weiter <i>(sings on)</i> — <b>sang</b>, hat <b class="p">gesungen</b>. Der Kapitän <b>trinkt</b> <i>(drinks)</i> — <b>trank</b>, hat <b class="p">getrunken</b>. Das Wasser <b>stinkt</b> nach Öl <i>(stinks)</i> — <b>stank</b>, hat <b class="p">gestunken</b>. Ein Mann <b>springt</b> ins Boot <i>(jumps)</i> — <b>sprang</b>, <b class="s">ist</b> <b class="p">gesprungen</b>. Die Angst <b>zwingt</b> ihn dazu <i>(forces)</i> — <b>zwang</b>, hat <b class="p">gezwungen</b>. Er <b>findet</b> eine Weste <i>(finds)</i> — <b>fand</b>, hat <b class="p">gefunden</b>, <b>bindet</b> sie fest <i>(ties)</i> — <b>band</b>, hat <b class="p">gebunden</b>, und <b>verbindet</b> die Wunde am Arm <i>(bandages)</i> — <b>verband</b>, hat <b class="p">verbunden</b>. Wer hat die Rettungsweste eigentlich <b class="p">erfunden</b> <i>(invented)</i>? — <b>erfand</b>. Die Rettung <b>findet</b> um Mitternacht <b>statt</b> <i>(takes place)</i> — <b>fand statt</b>, hat <b class="p">stattgefunden</b>, und sie <b>gelingt</b> <i>(succeeds)</i> — <b>gelang</b>, <b class="s">ist</b> <b class="p">gelungen</b>.`,
+ v:[['sinken','','sank','gesunken','s','to sink'],
+    ['singen','','sang','gesungen','h','to sing'],
+    ['trinken','','trank','getrunken','h','to drink'],
+    ['stinken','','stank','gestunken','h','to stink'],
+    ['springen','','sprang','gesprungen','s','to jump'],
+    ['zwingen','','zwang','gezwungen','h','to force, compel'],
+    ['finden','','fand','gefunden','h','to find'],
+    ['binden','','band','gebunden','h','to tie, bind'],
+    ['verbinden','','verband','verbunden','h','to connect; to bandage'],
+    ['erfinden','','erfand','erfunden','h','to invent'],
+    ['stattfinden','','fand statt','stattgefunden','h','to take place'],
+    ['gelingen','','gelang','gelungen','s','to succeed, work out']]
+},
+{
+ c:'#EE6FA0', vv:['e','a','o'], title:'Streit im Büro',
+ rule:'<em>e</em> → <em>a</em> → <em>o</em>, und im Präsens wird das <em>e</em> zu <em>i</em>: <em>er spricht, er hilft, er wirft</em>. Deshalb steht hier auch die dritte Person in der Tabelle.',
+ scene:`Wir <b>treffen</b> uns um neun <i>(meet)</i> — <b>trafen</b>, haben <b class="p">getroffen</b>. Der Chef <b>spricht</b> lange <i>(speaks)</i> — <b>sprach</b>, hat <b class="p">gesprochen</b>. Er <b>spricht</b> meinen Namen falsch <b>aus</b> <i>(pronounces)</i> — <b>sprach aus</b>, hat <b class="p">ausgesprochen</b>. Niemand <b>widerspricht</b> ihm <i>(contradicts)</i> — <b>widersprach</b>, hat <b class="p">widersprochen</b>. Das Ergebnis <b>entspricht</b> nicht den Erwartungen <i>(matches)</i> — <b>entsprach</b>, hat <b class="p">entsprochen</b>. Eine Kollegin <b>bricht</b> einen Stift <i>(breaks)</i> — <b>brach</b>, hat <b class="p">gebrochen</b>. Eine Wespe <b>sticht</b> sie <i>(stings)</i> — <b>stach</b>, hat <b class="p">gestochen</b>. Ich <b>helfe</b> ihr <i>(help)</i> — <b>half</b>, habe <b class="p">geholfen</b>, und <b>werfe</b> das Insekt aus dem Fenster <i>(throw)</i> — <b>warf</b>, habe <b class="p">geworfen</b>. Danach <b>bewerbe</b> ich mich woanders <i>(apply)</i> — <b>bewarb</b>, habe mich <b class="p">beworben</b>.`,
+ v:[['treffen','er trifft','traf','getroffen','h','to meet'],
+    ['sprechen','er spricht','sprach','gesprochen','h','to speak'],
+    ['aussprechen','er spricht aus','sprach aus','ausgesprochen','h','to pronounce'],
+    ['widersprechen','er widerspricht','widersprach','widersprochen','h','to contradict'],
+    ['entsprechen','es entspricht','entsprach','entsprochen','h','to correspond to'],
+    ['brechen','er bricht','brach','gebrochen','h/s','to break'],
+    ['stechen','er sticht','stach','gestochen','h','to sting, prick'],
+    ['helfen','er hilft','half','geholfen','h','to help'],
+    ['werfen','er wirft','warf','geworfen','h','to throw'],
+    ['sich bewerben','er bewirbt sich','bewarb','beworben','h','to apply (for a job)']]
+},
+{
+ c:'#EE6FA0', vv:['e','a','o'], title:'Der Winter',
+ rule:'Dieselbe Reihe, mit der wichtigsten Familie überhaupt: <em>nehmen</em>. Im Partizip verdoppelt sich das <em>m</em> — <em>genommen</em>.',
+ scene:`Meine Großmutter <b>stirbt</b> im Winter <i>(dies)</i> — <b>starb</b>, <b class="s">ist</b> <b class="p">gestorben</b>. Wir <b>erschrecken</b> <i>(are startled)</i> — <b>erschraken</b>, <b class="s">sind</b> <b class="p">erschrocken</b>. Alles <b>wird</b> still <i>(becomes)</i> — <b>wurde</b>, <b class="s">ist</b> <b class="p">geworden</b>. Ich <b>nehme</b> ihren Ring <i>(take)</i> — <b>nahm</b>, habe <b class="p">genommen</b>. Mein Bruder <b>nimmt</b> das Haus <b>an</b> <i>(accepts)</i> — <b>nahm an</b>, hat <b class="p">angenommen</b>, und <b>übernimmt</b> die Kosten <i>(takes on)</i> — <b>übernahm</b>, hat <b class="p">übernommen</b>. Alle <b>nehmen</b> an der Beerdigung <b>teil</b> <i>(take part)</i> — <b>nahmen teil</b>, haben <b class="p">teilgenommen</b>. Gegen März <b>nimmt</b> die Kälte <b>ab</b> <i>(lessens)</i> — <b>nahm ab</b>, hat <b class="p">abgenommen</b>. Ihr Testament <b>gilt</b> ab Mai <i>(is valid)</i> — <b>galt</b>, hat <b class="p">gegolten</b>.`,
+ v:[['sterben','er stirbt','starb','gestorben','s','to die'],
+    ['erschrecken','er erschrickt','erschrak','erschrocken','s','to be startled, take fright'],
+    ['werden','er wird','wurde','geworden','s','to become'],
+    ['nehmen','er nimmt','nahm','genommen','h','to take'],
+    ['annehmen','er nimmt an','nahm an','angenommen','h','to accept'],
+    ['übernehmen','er übernimmt','übernahm','übernommen','h','to take on, take over'],
+    ['teilnehmen','er nimmt teil','nahm teil','teilgenommen','h','to take part'],
+    ['abnehmen','er nimmt ab','nahm ab','abgenommen','h','to decrease; to lose weight'],
+    ['gelten','er gilt','galt','gegolten','h','to be valid, to apply']]
+},
+{
+ c:'#EE6FA0', vv:['i','a','o'], title:'Der Wettkampf',
+ rule:'Die Ausreißer der <em>o</em>-Reihe: <em>i</em> → <em>a</em> → <em>o</em>. <em>gewinnen, beginnen, schwimmen</em> sehen aus wie <em>trinken</em>, enden aber auf <em>o</em>. Dazu <em>kommen</em>, das mit <em>o</em> anfängt und aufhört.',
+ scene:`Das Rennen <b>beginnt</b> um acht <i>(begins)</i> — <b>begann</b>, hat <b class="p">begonnen</b>. Die Schwimmer <b>kommen</b> langsam <i>(come)</i> — <b>kamen</b>, <b class="s">sind</b> <b class="p">gekommen</b>; zwei <b>kommen</b> zu spät <b>an</b> <i>(arrive)</i> — <b>kamen an</b>, <b class="s">sind</b> <b class="p">angekommen</b>. Der Trainer <b>befiehlt</b> Ruhe <i>(orders)</i> — <b>befahl</b>, hat <b class="p">befohlen</b>, und <b>empfiehlt</b> die äußere Bahn <i>(recommends)</i> — <b>empfahl</b>, hat <b class="p">empfohlen</b>. Sie <b>schwimmen</b> zweihundert Meter <i>(swim)</i> — <b>schwammen</b>, <b class="s">sind</b> <b class="p">geschwommen</b>. Lena <b>gewinnt</b> <i>(wins)</i> — <b>gewann</b>, hat <b class="p">gewonnen</b>, und <b>bekommt</b> eine Medaille <i>(receives)</i> — <b>bekam</b>, hat <b class="p">bekommen</b>. Jemand <b>stiehlt</b> sie noch am selben Abend <i>(steals)</i> — <b>stahl</b>, hat <b class="p">gestohlen</b>.`,
+ v:[['beginnen','','begann','begonnen','h','to begin'],
+    ['kommen','','kam','gekommen','s','to come'],
+    ['ankommen','','kam an','angekommen','s','to arrive'],
+    ['bekommen','','bekam','bekommen','h','to receive, get'],
+    ['befehlen','er befiehlt','befahl','befohlen','h','to order, command'],
+    ['empfehlen','er empfiehlt','empfahl','empfohlen','h','to recommend'],
+    ['schwimmen','','schwamm','geschwommen','s','to swim'],
+    ['gewinnen','','gewann','gewonnen','h','to win'],
+    ['stehlen','er stiehlt','stahl','gestohlen','h','to steal']]
+},
+{
+ c:'#A6CE4E', vv:['e','a','e'], title:'Das Abendessen',
+ rule:'Das Partizip kehrt zum <em>e</em> des Infinitivs zurück — nur das Präteritum weicht ab. Bei <em>essen</em> frisst das <em>ge-</em> sich in den Stamm: <em>gegessen</em>.',
+ scene:`Wir <b>essen</b> um acht <i>(eat)</i> — <b>aßen</b>, haben <b class="p">gegessen</b>. Der Hund <b>frisst</b> unter dem Tisch <i>(eats — of animals)</i> — <b>fraß</b>, hat <b class="p">gefressen</b>. Ich <b>vergesse</b> das Salz <i>(forget)</i> — <b>vergaß</b>, habe <b class="p">vergessen</b>. Papa <b>misst</b> die Nudeln mit der Waage <i>(measures)</i> — <b>maß</b>, hat <b class="p">gemessen</b>. Er <b>gibt</b> mir den Teller <i>(gives)</i> — <b>gab</b>, hat <b class="p">gegeben</b>. Ich <b>gebe</b> die Schüssel <b>ab</b> <i>(hand over)</i> — <b>gab ab</b>, habe <b class="p">abgegeben</b>. Mama <b>gibt</b> das Kochen <b>auf</b> <i>(gives up)</i> — <b>gab auf</b>, hat <b class="p">aufgegeben</b>; sie hat sowieso zu viel Geld <b class="p">ausgegeben</b> <i>(spent)</i> — <b>gab aus</b>. Am Ende <b>bitten</b> wir um Pizza <i>(ask for)</i> — <b>baten</b>, haben <b class="p">gebeten</b>.`,
+ v:[['essen','er isst','aß','gegessen','h','to eat'],
+    ['fressen','er frisst','fraß','gefressen','h','to eat (of animals)'],
+    ['vergessen','er vergisst','vergaß','vergessen','h','to forget'],
+    ['messen','er misst','maß','gemessen','h','to measure'],
+    ['geben','er gibt','gab','gegeben','h','to give'],
+    ['abgeben','er gibt ab','gab ab','abgegeben','h','to hand in, hand over'],
+    ['aufgeben','er gibt auf','gab auf','aufgegeben','h','to give up'],
+    ['ausgeben','er gibt aus','gab aus','ausgegeben','h','to spend'],
+    ['bitten','','bat','gebeten','h','to ask for, request']]
+},
+{
+ c:'#A6CE4E', vv:['i/e','a','e'], title:'Im Wartezimmer',
+ rule:'Dieselbe Rückkehr zum <em>e</em>, aber der Infinitiv hat oft ein <em>i</em>: <em>sitzen → saß → gesessen</em>, <em>liegen → lag → gelegen</em>.',
+ scene:`Ich <b>sitze</b> im Wartezimmer <i>(sit)</i> — <b>saß</b>, habe <b class="p">gesessen</b>. Eine Zeitung <b>liegt</b> auf dem Tisch <i>(lies)</i> — <b>lag</b>, hat <b class="p">gelegen</b>. Ich <b>lese</b> sie <i>(read)</i> — <b>las</b>, habe <b class="p">gelesen</b>. Gegenüber <b>sieht</b> ein Mann mich <b>an</b> <i>(looks at)</i> — <b>sah an</b>, hat <b class="p">angesehen</b>; ich <b>sehe</b> nichts <i>(see)</i> — <b>sah</b>, habe <b class="p">gesehen</b>. Er <b>besitzt</b> nur eine Tasche <i>(owns)</i> — <b>besaß</b>, hat <b class="p">besessen</b>. Eine Ärztin <b>vertritt</b> heute ihren Kollegen <i>(stands in for)</i> — <b>vertrat</b>, hat <b class="p">vertreten</b>. Sie <b>tritt</b> in die Tür <i>(steps)</i> — <b>trat</b>, <b class="s">ist</b> <b class="p">getreten</b>. Was dann <b>geschieht</b> <i>(happens)</i> — <b>geschah</b>, <b class="s">ist</b> <b class="p">geschehen</b> — erzähle ich nicht. Abends <b>sehe</b> ich nur noch <b>fern</b> <i>(watch TV)</i> — <b>sah fern</b>, habe <b class="p">ferngesehen</b>.`,
+ v:[['sitzen','','saß','gesessen','h','to sit'],
+    ['besitzen','','besaß','besessen','h','to own, possess'],
+    ['liegen','','lag','gelegen','h','to lie, be lying'],
+    ['lesen','er liest','las','gelesen','h','to read'],
+    ['sehen','er sieht','sah','gesehen','h','to see'],
+    ['ansehen','er sieht an','sah an','angesehen','h','to look at, watch'],
+    ['fernsehen','er sieht fern','sah fern','ferngesehen','h','to watch TV'],
+    ['treten','er tritt','trat','getreten','s/h','to step; to kick'],
+    ['vertreten','er vertritt','vertrat','vertreten','h','to represent, stand in for'],
+    ['geschehen','es geschieht','geschah','geschehen','s','to happen']]
+},
+{
+ c:'#E8C547', vv:['a','u','a'], title:'Die Fahrt',
+ rule:'Das Partizip kommt zum <em>a</em> zurück; nur das Präteritum hat <em>u</em>. Im Präsens bekommt die dritte Person einen Umlaut: <em>er fährt, er trägt</em>.',
+ scene:`Wir <b>fahren</b> nach Berlin <i>(drive)</i> — <b>fuhren</b>, <b class="s">sind</b> <b class="p">gefahren</b>. Der Bus <b>fährt</b> um sechs <b>ab</b> <i>(departs)</i> — <b>fuhr ab</b>, <b class="s">ist</b> <b class="p">abgefahren</b>. Ich <b>trage</b> zwei Taschen <i>(carry)</i> — <b>trug</b>, habe <b class="p">getragen</b>. Die Rechnung <b>beträgt</b> achtzig Euro <i>(comes to)</i> — <b>betrug</b>, hat <b class="p">betragen</b>. Unterwegs <b>erfahren</b> wir die Nachricht <i>(find out)</i> — <b>erfuhren</b>, haben <b class="p">erfahren</b>: jemand hat einen Fuchs <b class="p">überfahren</b> <i>(ran over)</i> — <b>überfuhr</b>. In Berlin <b>laden</b> uns Freunde <b>ein</b> <i>(invite)</i> — <b>luden ein</b>, haben <b class="p">eingeladen</b>.`,
+ v:[['fahren','er fährt','fuhr','gefahren','s/h','to go, drive, travel'],
+    ['abfahren','er fährt ab','fuhr ab','abgefahren','s','to depart, leave'],
+    ['erfahren','er erfährt','erfuhr','erfahren','h','to find out, experience'],
+    ['überfahren','er überfährt','überfuhr','überfahren','h','to run over'],
+    ['tragen','er trägt','trug','getragen','h','to carry; to wear'],
+    ['betragen','es beträgt','betrug','betragen','h','to amount to'],
+    ['einladen','er lädt ein','lud ein','eingeladen','h','to invite']]
+},
+{
+ c:'#E8C547', vv:['a','u','a'], title:'Im Garten',
+ rule:'Dieselbe Reihe. <em>backen</em> hat heute meist das schwache <em>backte</em>, aber immer das starke Partizip <em>gebacken</em>.',
+ scene:`Im Garten <b>wächst</b> alles zu schnell <i>(grows)</i> — <b>wuchs</b>, <b class="s">ist</b> <b class="p">gewachsen</b>. Opa <b>schlägt</b> einen Pfahl in die Erde <i>(drives in)</i> — <b>schlug</b>, hat <b class="p">geschlagen</b>. Oma <b>schlägt</b> einen Kuchen <b>vor</b> <i>(suggests)</i> — <b>schlug vor</b>, hat <b class="p">vorgeschlagen</b>, und <b>backt</b> ihn sofort <i>(bakes)</i> — <b>backte</b>, hat <b class="p">gebacken</b>. Das Wort „Hefe“ <b>schlage</b> ich im Wörterbuch <b>nach</b> <i>(look up)</i> — <b>schlug nach</b>, habe <b class="p">nachgeschlagen</b>. Danach <b>wasche</b> ich mir die Hände <i>(wash)</i> — <b>wusch</b>, habe <b class="p">gewaschen</b>.`,
+ v:[['wachsen','er wächst','wuchs','gewachsen','s','to grow'],
+    ['schlagen','er schlägt','schlug','geschlagen','h','to hit, beat'],
+    ['vorschlagen','er schlägt vor','schlug vor','vorgeschlagen','h','to suggest'],
+    ['nachschlagen','er schlägt nach','schlug nach','nachgeschlagen','h','to look up'],
+    ['backen','er backt / bäckt','backte (buk)','gebacken','h','to bake'],
+    ['waschen','er wäscht','wusch','gewaschen','h','to wash']]
+},
+{
+ c:'#A481F0', vv:['a','ie','a'], title:'Der Sturz',
+ rule:'Infinitiv und Partizip sind identisch, nur das Präteritum hat <em>ie</em>. Bei den <em>-halten</em>-Verben mit Präfix fällt das <em>ge-</em> weg: <em>behalten, enthalten, erhalten</em>.',
+ scene:`Ich <b>falle</b> die Treppe hinunter <i>(fall)</i> — <b>fiel</b>, <b class="s">bin</b> <b class="p">gefallen</b>. Das <b>gefällt</b> mir gar nicht <i>(pleases me)</i> — <b>gefiel</b>, hat <b class="p">gefallen</b>. Zum Glück <b>halte</b> ich mich am Geländer <b>fest</b> <i>(hold on)</i> — <b>hielt fest</b>, habe mich <b class="p">festgehalten</b>. Der Nachbar <b>hält</b> die Tür <i>(holds)</i> — <b>hielt</b>, hat <b class="p">gehalten</b>. Er <b>behält</b> die Ruhe <i>(keeps)</i> — <b>behielt</b>, hat <b class="p">behalten</b>. Seine Tasche <b>enthält</b> ein Pflaster <i>(contains)</i> — <b>enthielt</b>, hat <b class="p">enthalten</b>. Ich <b>erhalte</b> einen Tee <i>(receive)</i> — <b>erhielt</b>, habe <b class="p">erhalten</b>. Wir <b>unterhalten</b> uns eine Stunde <i>(chat)</i> — <b>unterhielten</b>, haben uns <b class="p">unterhalten</b>. Ich <b>verhalte</b> mich ruhig <i>(behave)</i> — <b>verhielt</b>, habe mich <b class="p">verhalten</b>.`,
+ v:[['fallen','er fällt','fiel','gefallen','s','to fall'],
+    ['gefallen','es gefällt','gefiel','gefallen','h','to please, be liked by'],
+    ['festhalten','er hält fest','hielt fest','festgehalten','h','to hold on to'],
+    ['halten','er hält','hielt','gehalten','h','to hold; to stop'],
+    ['behalten','er behält','behielt','behalten','h','to keep'],
+    ['enthalten','es enthält','enthielt','enthalten','h','to contain'],
+    ['erhalten','er erhält','erhielt','erhalten','h','to receive'],
+    ['sich unterhalten','er unterhält sich','unterhielt','unterhalten','h','to chat, converse'],
+    ['sich verhalten','er verhält sich','verhielt','verhalten','h','to behave']]
+},
+{
+ c:'#A481F0', vv:['a','ie','a'], title:'Der Abschied',
+ rule:'Dieselbe Reihe. <em>laufen</em> und <em>rufen</em> passen mit <em>au</em> und <em>u</em> dazu, weil sie im Präteritum ebenfalls <em>ie</em> nehmen.',
+ scene:`Der Chef <b>entlässt</b> drei Leute <i>(sacks)</i> — <b>entließ</b>, hat <b class="p">entlassen</b>. Er <b>lässt</b> sie im Regen stehen <i>(leaves)</i> — <b>ließ</b>, hat <b class="p">gelassen</b>. Einer <b>verlässt</b> das Gebäude sofort <i>(leaves)</i> — <b>verließ</b>, hat <b class="p">verlassen</b>, und <b>läuft</b> zum Bus <i>(runs)</i> — <b>lief</b>, <b class="s">ist</b> <b class="p">gelaufen</b>. Ein Freund <b>berät</b> ihn am Telefon <i>(advises)</i> — <b>beriet</b>, hat <b class="p">beraten</b>; ich <b>rate</b> nur <i>(guess)</i> — <b>riet</b>, habe <b class="p">geraten</b>. Zu Hause <b>brät</b> er ein Ei <i>(fries)</i> — <b>briet</b>, hat <b class="p">gebraten</b>, <b>schläft</b> vor dem Fernseher <i>(sleeps)</i> — <b>schlief</b>, hat <b class="p">geschlafen</b>, und <b>schläft</b> um acht <b>ein</b> <i>(falls asleep)</i> — <b>schlief ein</b>, <b class="s">ist</b> <b class="p">eingeschlafen</b>.`,
+ v:[['entlassen','er entlässt','entließ','entlassen','h','to dismiss, sack; to discharge'],
+    ['lassen','er lässt','ließ','gelassen','h','to let; to leave'],
+    ['verlassen','er verlässt','verließ','verlassen','h','to leave, abandon'],
+    ['laufen','er läuft','lief','gelaufen','s','to run, walk'],
+    ['beraten','er berät','beriet','beraten','h','to advise'],
+    ['raten','er rät','riet','geraten','h','to guess; to advise'],
+    ['braten','er brät','briet','gebraten','h','to fry, roast'],
+    ['schlafen','er schläft','schlief','geschlafen','h','to sleep'],
+    ['einschlafen','er schläft ein','schlief ein','eingeschlafen','s','to fall asleep']]
+},
+{
+ c:'#A481F0', vv:['a','i','a'], title:'Der Anruf',
+ rule:'Die kurze Variante: Präteritum mit <em>i</em> statt <em>ie</em>. <em>gehen</em> gehört hierher, obwohl der Stamm sich ganz verändert.',
+ scene:`Das Semester <b>fängt</b> im Oktober <b>an</b> <i>(starts)</i> — <b>fing an</b>, hat <b class="p">angefangen</b>. Ich <b>fange</b> den Ball im Hof <i>(catch)</i> — <b>fing</b>, habe <b class="p">gefangen</b>. Der Mantel <b>hängt</b> an der Tür <i>(hangs)</i> — <b>hing</b>, hat <b class="p">gehangen</b>. Alles <b>hängt</b> vom Wetter <b>ab</b> <i>(depends on)</i> — <b>hing ab</b>, hat <b class="p">abgehangen</b>. Jemand <b>ruft</b> meinen Namen <i>(calls)</i> — <b>rief</b>, hat <b class="p">gerufen</b>. Meine Mutter <b>ruft</b> abends <b>an</b> <i>(phones)</i> — <b>rief an</b>, hat <b class="p">angerufen</b>. Dann <b>gehe</b> ich zu Fuß nach Hause <i>(walk)</i> — <b>ging</b>, <b class="s">bin</b> <b class="p">gegangen</b>.`,
+ v:[['anfangen','er fängt an','fing an','angefangen','h','to start, begin'],
+    ['fangen','er fängt','fing','gefangen','h','to catch'],
+    ['hängen','','hing','gehangen','h','to hang, be hanging'],
+    ['abhängen von','','hing ab','abgehangen','h','to depend on'],
+    ['rufen','','rief','gerufen','h','to call, shout'],
+    ['anrufen','','rief an','angerufen','h','to phone'],
+    ['gehen','','ging','gegangen','s','to go, walk']]
+},
+{
+ c:'#6FD68A', vv:['e','a','a'], title:'Die Prüfung',
+ rule:'<em>stehen</em> und seine Präfixe: Präteritum und Partizip teilen sich das <em>a</em>. Dazu die echten Einzelgänger, die zu keiner Familie gehören.',
+ scene:`Ich <b>stehe</b> vor dem Prüfungsraum <i>(stand)</i> — <b>stand</b>, habe <b class="p">gestanden</b>. Das Licht <b>ist an</b> <i>(is on)</i> — <b>war an</b>, <b class="s">ist</b> <b class="p">angewesen</b>; drinnen <b>ist</b> der Beamer <b>aus</b> <i>(is off)</i> — <b>war aus</b>, <b class="s">ist</b> <b class="p">aus gewesen</b>. Ich <b>bin</b> zu früh da <i>(am)</i> — <b>war</b>, <b class="s">bin</b> <b class="p">gewesen</b>. Die erste Frage <b>verstehe</b> ich <i>(understand)</i> — <b>verstand</b>, habe <b class="p">verstanden</b>, aber die zweite <b>missverstehe</b> ich <i>(misunderstand)</i> — <b>missverstand</b>, habe <b class="p">missverstanden</b>. So <b>entsteht</b> ein kleines Chaos <i>(arises)</i> — <b>entstand</b>, <b class="s">ist</b> <b class="p">entstanden</b>. Ich <b>tue</b> nichts <i>(do)</i> — <b>tat</b>, habe <b class="p">getan</b>. Trotzdem <b>bestehe</b> ich <i>(pass)</i> — <b>bestand</b>, habe <b class="p">bestanden</b>. Ich <b>bin</b> übrigens 1993 <b class="p">geboren</b> <i>(was born)</i> — <b>wurde geboren</b>.`,
+ v:[['stehen','','stand','gestanden','h','to stand'],
+    ['bestehen','','bestand','bestanden','h','to pass (an exam); to consist of'],
+    ['entstehen','','entstand','entstanden','s','to arise, come about'],
+    ['verstehen','','verstand','verstanden','h','to understand'],
+    ['missverstehen','','missverstand','missverstanden','h','to misunderstand'],
+    ['tun','','tat','getan','h','to do'],
+    ['sein','er ist','war','gewesen','s','to be'],
+    ['an sein','es ist an','war an','an gewesen','s','to be on (light, device)'],
+    ['aus sein','es ist aus','war aus','aus gewesen','s','to be off'],
+    ['geboren werden','','wurde geboren','geboren','s','to be born']]
+},
+{
+ c:'#E0A96D', vv:['Misch','-te','-t'], title:'Die Erinnerung',
+ rule:'Die Mischverben: schwache Endungen <em>-te / -t</em> wie bei regelmäßigen Verben, aber mit Vokalwechsel wie bei starken. Halb und halb — deshalb fallen sie so oft durch.',
+ scene:`Ich <b>denke</b> an das Haus <i>(think)</i> — <b>dachte</b>, habe <b class="p">gedacht</b>. Ich <b>kenne</b> jeden Raum <i>(know — a person or place)</i> — <b>kannte</b>, habe <b class="p">gekannt</b>, aber ich <b>weiß</b> die Adresse nicht mehr <i>(know — a fact)</i> — <b>wusste</b>, habe <b class="p">gewusst</b>. Meine Mutter <b>nennt</b> es „das blaue Haus“ <i>(calls it)</i> — <b>nannte</b>, hat <b class="p">genannt</b>. Als Kind <b>renne</b> ich durch den Flur <i>(run)</i> — <b>rannte</b>, <b class="s">bin</b> <b class="p">gerannt</b>. Im Kamin <b>brennt</b> immer Holz <i>(burns)</i> — <b>brannte</b>, hat <b class="p">gebrannt</b>. Papa <b>bringt</b> Milch aus dem Dorf <i>(brings)</i> — <b>brachte</b>, hat <b class="p">gebracht</b>. Ich <b>mag</b> diesen Geruch <i>(like)</i> — <b>mochte</b>, habe <b class="p">gemocht</b>. Heute <b>wende</b> ich mich an niemanden mehr <i>(turn to)</i> — <b>wandte</b>, habe mich <b class="p">gewandt</b>.`,
+ v:[['denken','','dachte','gedacht','h','to think'],
+    ['kennen','','kannte','gekannt','h','to know (a person, a place)'],
+    ['wissen','er weiß','wusste','gewusst','h','to know (a fact)'],
+    ['nennen','','nannte','genannt','h','to call, name'],
+    ['rennen','','rannte','gerannt','s','to run'],
+    ['brennen','','brannte','gebrannt','h','to burn'],
+    ['bringen','','brachte','gebracht','h','to bring'],
+    ['mögen','er mag','mochte','gemocht','h','to like'],
+    ['sich wenden an','','wandte','gewandt','h','to turn to']]
+}
+];
+
+/* ---------- render ---------- */
+const grid = document.getElementById('grid');
+const main = document.getElementById('main');
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+
+F.forEach((f,i)=>{
+  const id = 'f'+i;
+
+  const a = document.createElement('a');
+  a.className='tri'; a.href='#'+id; a.style.setProperty('--c',f.c); a.id='tri'+i;
+  a.style.animationDelay = (i*26)+'ms';
+  a.innerHTML = `<span class="vv">${f.vv[0]}<span>→</span>${f.vv[1]}<span>→</span>${f.vv[2]}</span><span class="nm">${f.title}</span>`;
+  grid.appendChild(a);
+
+  const rows = f.v.map(v=>`<tr data-k="${esc((v[0]+' '+v[2]+' '+v[3]+' '+v[5]).toLowerCase())}">
+      <td class="inf">${v[0]}</td>
+      <td>${v[1]||'<span style="opacity:.3">—</span>'}</td>
+      <td>${v[2]}</td>
+      <td class="pp">${v[4]==='h'?'hat ':v[4]==='s'?'<span class="aux">ist</span> ':'<span class="aux">ist</span>/hat '}${v[3]}</td>
+      <td class="en">${v[5]}</td></tr>`).join('');
+
+  const s = document.createElement('section');
+  s.className='fam'; s.id=id; s.style.setProperty('--c',f.c);
+  s.innerHTML = `
+    <div class="fam-head">
+      <span class="fam-vv">${f.vv[0]}<span>→</span>${f.vv[1]}<span>→</span>${f.vv[2]}</span>
+      <span class="fam-title">${f.title}</span>
+    </div>
+    <p class="rule">${f.rule}</p>
+    <p class="scene">${f.scene}</p>
+    <details><summary>${f.v.length} Formen im Überblick</summary>
+      <table><thead><tr><th>Infinitiv</th><th>er/sie/es</th><th>Präteritum</th><th>Perfekt</th><th>English</th></tr></thead>
+      <tbody>${rows}</tbody></table>
+    </details>
+    <button class="done" data-i="${i}" aria-pressed="false">Kann ich</button>`;
+  main.appendChild(s);
+});
+
+/* ---------- toggles ---------- */
+const tr = document.getElementById('t-tr');
+tr.addEventListener('click',()=>{
+  const on = document.body.classList.toggle('hidetr');
+  tr.setAttribute('aria-pressed',on);
+  tr.textContent = on ? 'Übersetzung an' : 'Übersetzung aus';
+});
+const cl = document.getElementById('t-cl');
+cl.addEventListener('click',()=>{
+  const on = document.body.classList.toggle('cloze');
+  cl.setAttribute('aria-pressed',on);
+  if(!on) document.querySelectorAll('.scene b.p.open').forEach(b=>b.classList.remove('open'));
+});
+main.addEventListener('click',e=>{
+  const b = e.target.closest('.scene b.p');
+  if(b && document.body.classList.contains('cloze')) b.classList.toggle('open');
+});
+
+/* ---------- done ticks ---------- */
+let done = {};
+try{ done = JSON.parse(localStorage.getItem('uv-done')||'{}'); }catch(e){ done = {}; }
+function paint(i){
+  const btn = document.querySelector(`.done[data-i="${i}"]`);
+  const tri = document.getElementById('tri'+i);
+  const on = !!done[i];
+  if(btn){ btn.setAttribute('aria-pressed',on); btn.textContent = on ? 'Kann ich ✓' : 'Kann ich'; }
+  if(tri) tri.classList.toggle('is-done',on);
+}
+F.forEach((_,i)=>paint(i));
+main.addEventListener('click',e=>{
+  const btn = e.target.closest('.done');
+  if(!btn) return;
+  const i = btn.dataset.i;
+  done[i] = !done[i];
+  if(!done[i]) delete done[i];
+  try{ localStorage.setItem('uv-done',JSON.stringify(done)); }catch(e){}
+  paint(i);
+});
+
+/* ---------- search ---------- */
+const q = document.getElementById('q');
+let t;
+q.addEventListener('input',()=>{
+  clearTimeout(t);
+  t = setTimeout(()=>{
+    const s = q.value.trim().toLowerCase();
+    document.querySelectorAll('tr.hit').forEach(r=>r.classList.remove('hit'));
+    if(s.length < 2) return;
+    let first = null;
+    document.querySelectorAll('tbody tr').forEach(r=>{
+      if(r.dataset.k.includes(s)){ r.classList.add('hit'); if(!first) first = r; }
+    });
+    if(first){
+      const d = first.closest('details'); if(d) d.open = true;
+      first.scrollIntoView({block:'center',behavior:'smooth'});
+    }
+  },220);
+});
+</script>
+</body>
+</html>
